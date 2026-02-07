@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahul Agrawal — dev.portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+      },
+      colors: {
+        lime: '#c8ff00',
+        electric: '#4deeea',
+        coral: '#ff6b6b',
+        grape: '#a855f7',
+        midnight: '#0a0a0f',
+        smoke: '#1a1a2e',
+        ash: '#2a2a3e',
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0f; color: #e0e0e0; font-family: 'Space Mono', monospace; overflow-x: hidden; }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #c8ff00; border-radius: 3px; }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-track { animation: marquee 25s linear infinite; }
+  .marquee-track:hover { animation-play-state: paused; }
+
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes typing { from { width: 0; } to { width: 100%; } }
+  @keyframes blink { 50% { border-color: transparent; } }
+  @keyframes wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(20deg); } 75% { transform: rotate(-10deg); } }
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+
+  .portal-card {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .portal-card:hover {
+    transform: translateY(-8px) scale(1.02);
+  }
+
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #c8ff00, #4deeea, #a855f7, #ff6b6b);
+    z-index: 10001; transition: width 0.1s;
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none !important; }
+  }
+</style>
+</head>
+
+<body class="grain" x-data="hub()">
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" :style="'width:' + scrollProgress + '%'" @scroll.window="updateScroll()"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="fixed top-0 left-0 w-full z-[1000] backdrop-blur-md bg-midnight/80 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="font-display font-extrabold text-xl text-lime">~/rahul <span class="text-white/40">.dev</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">workshops</a>
+      <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">projects</a>
+      <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors duration-300">community</a>
+      <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors duration-300">meta</a>
+      <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">travel</a>
+      <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">videos</a>
+    </div>
+    <button @click="mobileNav = !mobileNav" class="md:hidden text-white/60 text-2xl" aria-label="Toggle menu">
+      <span x-text="mobileNav ? '✕' : '☰'"></span>
+    </button>
+  </div>
+  <!-- Mobile nav dropdown -->
+  <div x-show="mobileNav" x-transition class="md:hidden border-t border-white/5 bg-midnight/95 backdrop-blur-xl px-6 py-4 flex flex-col gap-3">
+    <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors">workshops</a>
+    <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors">projects</a>
+    <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors">community</a>
+    <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors">meta</a>
+    <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors">travel</a>
+    <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors">videos</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+  <!-- Background blobs -->
+  <div class="absolute top-20 left-10 w-72 h-72 bg-lime/10 blur-3xl" style="animation: morph 8s ease-in-out infinite;"></div>
+  <div class="absolute bottom-20 right-10 w-96 h-96 bg-electric/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -4s;"></div>
+  <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-grape/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -2s;"></div>
+
+  <div class="text-center z-10 px-6 max-w-4xl mx-auto">
+    <div class="mb-6">
+      <span class="inline-block bg-lime/10 border border-lime/30 text-lime text-xs font-mono px-4 py-2 rounded-full">
+        <span style="display:inline-block; animation: wave 1.5s ease-in-out infinite; transform-origin: 70% 70%;">👋</span>
+        SDE @ BWH Studios &middot; Frappe Developer &middot; Open Source Contributor
+      </span>
+    </div>
+
+    <h1 class="font-display font-extrabold text-6xl md:text-8xl lg:text-9xl leading-none mb-6">
+      <span class="block text-white">hey, i'm</span>
+      <span class="block text-transparent bg-clip-text bg-gradient-to-r from-lime via-electric to-grape">
+        Rahul Agrawal
+      </span>
+    </h1>
+
+    <p class="font-mono text-white/50 text-sm md:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+      i build things with frappe, break things in open source, teach git to humans,<br>
+      and travel to mountains when the code compiles.
+      <br><span class="text-lime">based in</span> Jagdalpur, India
+    </p>
+
+    <!-- Interactive terminal -->
+    <div class="max-w-lg mx-auto bg-smoke border border-white/10 rounded-xl overflow-hidden text-left shadow-2xl shadow-lime/5" x-data="terminal()">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-smoke">
+        <div class="w-3 h-3 rounded-full bg-coral"></div>
+        <div class="w-3 h-3 rounded-full bg-lime"></div>
+        <div class="w-3 h-3 rounded-full bg-electric"></div>
+        <span class="text-white/30 text-xs ml-2 font-mono">rahul@portfolio:~</span>
+      </div>
+      <div class="p-4 font-mono text-sm max-h-64 overflow-y-auto">
+        <div class="text-white/40 mb-1">$ whoami</div>
+        <div class="text-lime mb-3">rahul agrawal — full-stack dev who ships code & stickers</div>
+        <div class="text-white/40 mb-1">$ cat stats.json</div>
+        <div class="text-electric mb-3">{ "prs_merged": 262, "repos": 58, "workshops": 4, "coffees": "∞" }</div>
+        <template x-for="(line, i) in history" :key="i">
+          <div>
+            <div class="text-white/40 mt-2" x-text="'$ ' + line.cmd"></div>
+            <div class="text-electric" x-text="line.out"></div>
+          </div>
+        </template>
+        <div class="mt-3 flex items-center">
+          <span class="text-grape">→</span>
+          <input type="text" x-model="input" @keydown.enter="run()" class="bg-transparent border-none outline-none text-white ml-2 w-full font-mono text-sm" placeholder="type 'help' for secrets..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="mt-16 flex flex-col items-center gap-2 text-white/30">
+      <span class="text-xs font-mono">explore my world</span>
+      <div class="w-5 h-8 border-2 border-white/20 rounded-full flex justify-center pt-1">
+        <div class="w-1 h-2 bg-lime rounded-full animate-bounce"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="py-4 border-y border-white/5 overflow-hidden bg-smoke/50">
+  <div class="marquee-track flex items-center gap-8 whitespace-nowrap" style="width: max-content;">
+    <template x-for="i in 3" :key="i">
+      <div class="flex items-center gap-8">
+        <span class="text-lime font-display text-lg">FRAPPE FRAMEWORK</span>
+        <span class="text-white/20">✦</span>
+        <span class="text-electric font-display text-lg">OPEN SOURCE</span>
+        <span class="text-white/20">✦</span>
+        <span class="text-coral font-display text-lg">FOSS UNITED</span>
+        <span class="text-white/20">✦</span>
+        <span class="text-grape font-display text-lg">262 PRs MERGED</span>
+        <span class="text-white/20">✦</span>
+        <span class="text-lime font-display text-lg">PYTHON + JS</span>
+        <span class="text-white/20">✦</span>
+        <span class="text-electric font-display text-lg">BWH STUDIOS</span>
+        <span class="text-white/20">✦</span>
+      </div>
+    </template>
+  </div>
+</div>
+
+<!-- ============ PORTALS — CREATIVE SECTION LINKS ============ -->
+<section class="py-32 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-16 text-center" x-intersect="$el.classList.add('animate-fade-in')">
+      <span class="font-mono text-lime text-sm tracking-widest">EXPLORE //</span>
+      <h2 class="font-display font-extrabold text-5xl md:text-7xl mt-2 text-white">
+        Dive <span class="font-hand text-electric text-4xl md:text-5xl inline-block rotate-[-3deg]">deeper</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-4 max-w-lg mx-auto">
+        each section is its own world. pick a portal, fall down the rabbit hole.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Portal 1: Workshops — Ticket style -->
+      <a href="workshops.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-lime to-electric"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-lime/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                🎓
+              </div>
+              <div class="text-right">
+                <div class="font-display font-bold text-3xl text-lime">4</div>
+                <div class="font-mono text-[10px] text-white/30">workshops</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-lime transition-colors">Workshops</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">Git & GitHub sessions for FOSS United. IIT Bhilai in-person + online. Interactive ticket-style experience.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20">
+              <span class="bg-lime/10 text-lime px-2 py-0.5 rounded">FOSS United</span>
+              <span class="bg-electric/10 text-electric px-2 py-0.5 rounded">IIT Bhilai</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">explore workshops →</span>
+            <span class="text-lime text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 2: Projects — File explorer style -->
+      <a href="projects.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-electric to-grape"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-electric/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                🚀
+              </div>
+              <div class="text-right">
+                <div class="font-display font-bold text-3xl text-electric">58</div>
+                <div class="font-mono text-[10px] text-white/30">repositories</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-electric transition-colors">Projects</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">From blockchain wallets to ML models. Frappe apps, e-commerce, 3D viewers, and more. Terminal-style showcase.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20 flex-wrap">
+              <span class="bg-lime/10 text-lime px-2 py-0.5 rounded">Frappe</span>
+              <span class="bg-coral/10 text-coral px-2 py-0.5 rounded">React</span>
+              <span class="bg-grape/10 text-grape px-2 py-0.5 rounded">Python</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">browse projects →</span>
+            <span class="text-electric text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 3: Community — RPG stats style -->
+      <a href="community.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-coral to-lime"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-coral/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                💛
+              </div>
+              <div class="text-right">
+                <div class="font-display font-bold text-3xl text-coral">262</div>
+                <div class="font-mono text-[10px] text-white/30">PRs merged</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-coral transition-colors">Community</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">PRs in Frappe core, community calls, mentoring devs. RPG-style achievement dashboard.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20">
+              <span class="bg-coral/10 text-coral px-2 py-0.5 rounded">Pull Shark x3</span>
+              <span class="bg-grape/10 text-grape px-2 py-0.5 rounded">Frappeverse</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">view stats →</span>
+            <span class="text-coral text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 4: Meta — Git log style -->
+      <a href="meta.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-grape to-coral"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-grape/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                ⏱️
+              </div>
+              <div class="text-right">
+                <div class="font-display font-bold text-3xl text-grape">v5</div>
+                <div class="font-mono text-[10px] text-white/30">current version</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-grape transition-colors">The Meta</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">How much time I spent building this site. Version history, build recaps, and the embarrassing truth.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20">
+              <span class="bg-grape/10 text-grape px-2 py-0.5 rounded">git log</span>
+              <span class="bg-coral/10 text-coral px-2 py-0.5 rounded">changelog</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">read the log →</span>
+            <span class="text-grape text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 5: Travel — Boarding pass style -->
+      <a href="travel.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-lime to-coral"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-lime/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                ✈️
+              </div>
+              <div class="text-right">
+                <div class="font-hand text-2xl text-lime">mountains!</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-lime transition-colors">Travel</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">Manali, Kasol, Rishikesh, Mussoorie, Tungnath. Boarding pass collection and trail stories.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20 flex-wrap">
+              <span class="bg-lime/10 text-lime px-2 py-0.5 rounded">Himachal</span>
+              <span class="bg-electric/10 text-electric px-2 py-0.5 rounded">Uttarakhand</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">see journeys →</span>
+            <span class="text-lime text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 6: Videos — Cinema style -->
+      <a href="videos.html" class="portal-card group block">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-2 bg-gradient-to-r from-electric to-lime"></div>
+          <div class="p-6">
+            <div class="flex items-start justify-between mb-6">
+              <div class="w-12 h-12 bg-electric/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                🎬
+              </div>
+              <div class="text-right">
+                <div class="font-hand text-2xl text-electric">new!</div>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-2 group-hover:text-electric transition-colors">Videos</h3>
+            <p class="font-mono text-white/40 text-xs mb-4">Recently started YouTube. Frappe tutorials, dev vlogs, and open source adventures. Cinema-style showcase.</p>
+            <div class="flex items-center gap-2 text-xs font-mono text-white/20">
+              <span class="bg-electric/10 text-electric px-2 py-0.5 rounded">YouTube</span>
+              <span class="bg-coral/10 text-coral px-2 py-0.5 rounded">Tutorials</span>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-white/10 px-6 py-3 flex items-center justify-between">
+            <span class="font-mono text-[10px] text-white/20">watch videos →</span>
+            <span class="text-electric text-lg group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUICK STATS STRIP ============ -->
+<section class="py-16 px-6 border-y border-white/5 bg-smoke/30">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8" x-data="{ shown: false }" x-intersect:enter="shown = true">
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-lime" x-text="shown ? '262' : '0'" x-transition>262</div>
+        <div class="font-mono text-xs text-white/40 mt-1">PRs merged</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-electric">58</div>
+        <div class="font-mono text-xs text-white/40 mt-1">repositories</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-coral">4</div>
+        <div class="font-mono text-xs text-white/40 mt-1">workshops</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-grape">∞</div>
+        <div class="font-mono text-xs text-white/40 mt-1">coffees consumed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT STRIP ============ -->
+<section class="py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-smoke border border-white/5 rounded-3xl p-8 md:p-12 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-lime/5 to-grape/5 pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="flex flex-col md:flex-row gap-8 items-start">
+          <div class="flex-1">
+            <span class="font-mono text-lime text-xs tracking-widest">ABOUT //</span>
+            <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 mb-4">
+              The short <span class="font-hand text-electric text-2xl md:text-3xl inline-block rotate-[3deg]">version</span>
+            </h2>
+            <div class="space-y-3 font-mono text-sm text-white/50 leading-relaxed">
+              <p>I'm a software engineer at <span class="text-lime">BWH Studios LLP</span> in Jagdalpur, working deep in the <span class="text-electric">Frappe ecosystem</span>. I've contributed to Frappe core, built e-commerce platforms, payment integrations, and custom ERP solutions.</p>
+              <p>I'm a <span class="text-grape">Frappe Certified ERPNext Consultant</span> and <span class="text-electric">Frappe Evaluator</span>. I run workshops for <span class="text-coral">FOSS United</span> teaching Git & GitHub, and spoke at <span class="text-lime">Frappeverse India 2025</span> on building e-commerce with ERPNext. I'm always around in the Frappe community taking calls to help people out.</p>
+              <p>When I'm not coding, I'm usually trekking to a mountain or planning my next trip to the Himalayas.</p>
+            </div>
+          </div>
+          <div class="flex-shrink-0">
+            <div class="bg-midnight border border-white/10 rounded-xl p-4 font-mono text-xs space-y-2 min-w-[200px]">
+              <div class="text-white/30 mb-3">// quick_facts.yml</div>
+              <div><span class="text-grape">role:</span> <span class="text-white/60">SDE</span></div>
+              <div><span class="text-grape">company:</span> <span class="text-white/60">BWH Studios</span></div>
+              <div><span class="text-grape">location:</span> <span class="text-white/60">Jagdalpur, IN</span></div>
+              <div><span class="text-grape">stack:</span> <span class="text-white/60">Frappe, Python, JS</span></div>
+              <div><span class="text-grape">cert:</span> <span class="text-white/60">ERPNext Certified</span></div>
+              <div><span class="text-grape">vibes:</span> <span class="text-lime">mountains + code</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECH STACK ============ -->
+<section class="py-16 px-6">
+  <div class="max-w-5xl mx-auto text-center">
+    <span class="font-mono text-electric text-xs tracking-widest">STACK //</span>
+    <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 mb-10">
+      Tools I <span class="font-hand text-lime text-2xl md:text-3xl inline-block rotate-[-2deg]">work with</span>
+    </h2>
+    <div class="flex flex-wrap justify-center gap-3" x-data="{ items: ['Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML/CSS', 'Frappe Framework', 'ERPNext', 'React', 'Next.js', 'Vue.js', 'Node.js', 'Flask', 'Django', 'TailwindCSS', 'PostgreSQL', 'MariaDB', 'Redis', 'Docker', 'Git', 'Linux', 'TensorFlow', 'Web3.js'] }">
+      <template x-for="(item, i) in items" :key="item">
+        <span class="font-mono text-xs px-4 py-2 rounded-full border transition-all duration-300 hover:scale-105 cursor-default"
+              :class="[
+                i % 4 === 0 ? 'border-lime/30 text-lime bg-lime/5 hover:bg-lime/10' :
+                i % 4 === 1 ? 'border-electric/30 text-electric bg-electric/5 hover:bg-electric/10' :
+                i % 4 === 2 ? 'border-coral/30 text-coral bg-coral/5 hover:bg-coral/10' :
+                'border-grape/30 text-grape bg-grape/5 hover:bg-grape/10'
+              ]"
+              x-text="item">
+        </span>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="py-20 px-6 border-t border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <h3 class="font-display font-extrabold text-2xl text-lime mb-4">~/rahul.dev</h3>
+        <p class="font-mono text-xs text-white/40 leading-relaxed">Built with Tailwind CSS, Alpine.js, and an unreasonable amount of attention to detail. Powered by caffeine and mountain air.</p>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Pages</h4>
+        <div class="flex flex-col gap-2">
+          <a href="workshops.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ workshops</a>
+          <a href="projects.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ projects</a>
+          <a href="community.html" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">→ community</a>
+          <a href="meta.html" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">→ meta</a>
+          <a href="travel.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ travel</a>
+          <a href="videos.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ videos</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Connect</h4>
+        <div class="flex flex-col gap-2">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ github</a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ linkedin</a>
+          <a href="https://rl0007.com" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">→ website</a>
+          <a href="mailto:12agrawalrahul@gmail.com" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">→ email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-white/20">
+        &copy; 2026 Rahul Agrawal &middot; built from Jagdalpur with ♥
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[10px] text-white/20">v5.0</span>
+        <span class="font-mono text-[10px] text-white/10">|</span>
+        <button class="font-mono text-[10px] text-white/20 hover:text-lime transition-colors" @click="window.scrollTo({top:0,behavior:'smooth'})">↑ back to top</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ALPINE.JS COMPONENTS ============ -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('hub', () => ({
+    mobileNav: false,
+    scrollProgress: 0,
+    updateScroll() {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      this.scrollProgress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    }
+  }));
+
+  Alpine.data('terminal', () => ({
+    input: '',
+    history: [],
+    commands: {
+      help: 'try: about, stack, links, workshops, projects, coffee, joke, clear',
+      about: 'SDE @ BWH Studios | Frappe Dev | ERPNext Certified Consultant | FOSS United Workshop Conductor',
+      stack: 'Python, JS/TS, Frappe, React, Next.js, Flask, Django, Docker, PostgreSQL, TensorFlow',
+      links: 'github.com/rl0007 | linkedin.com/in/rl0007 | rl0007.com',
+      workshops: '4 workshops for FOSS United on Git & GitHub — 1 in-person at IIT Bhilai, rest online',
+      projects: 'Creto (blockchain wallet), Face Mask ML, Library Mgmt, Fosslancer, LS Shop, and 50+ more',
+      coffee: '☕ Espresso #' + (Math.floor(Math.random() * 8) + 3) + ' today. The code demands it.',
+      joke: 'Why do Frappe devs never get lost? Because they always follow the bench marks.',
+      clear: '__CLEAR__',
+      sudo: '🚫 Nice try. You need Rahul-level permissions for that.',
+      'sudo rm -rf /': '🚫 This portfolio has plot armor.',
+      hi: '👋 Hey! Thanks for poking around my terminal!',
+      hello: '👋 Hey! Thanks for poking around my terminal!',
+    },
+    run() {
+      const cmd = this.input.trim().toLowerCase();
+      if (!cmd) return;
+      if (cmd === 'clear') {
+        this.history = [];
+        this.input = '';
+        return;
+      }
+      const out = this.commands[cmd] || "'" + cmd + "': command not found. Try 'help'";
+      this.history.push({ cmd: this.input.trim(), out });
+      this.input = '';
+    }
+  }));
+});
+</script>
+
+</body>
+</html>

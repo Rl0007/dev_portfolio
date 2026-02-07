@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Rahul Agrawal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+      },
+      colors: {
+        lime: '#c8ff00',
+        electric: '#4deeea',
+        coral: '#ff6b6b',
+        grape: '#a855f7',
+        midnight: '#0a0a0f',
+        smoke: '#1a1a2e',
+        ash: '#2a2a3e',
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0f; color: #e0e0e0; font-family: 'Space Mono', monospace; overflow-x: hidden; }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #c8ff00; border-radius: 3px; }
+
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  @keyframes blink-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #c8ff00, #4deeea, #a855f7, #ff6b6b);
+    z-index: 10001; transition: width 0.1s;
+  }
+
+  .terminal-row {
+    transition: all 0.2s ease;
+  }
+  .terminal-row:hover {
+    background: rgba(200, 255, 0, 0.03);
+  }
+
+  .commit-line::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, #a855f7, #4deeea);
+    opacity: 0.3;
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+  }
+</style>
+</head>
+
+<body class="grain" x-data="projectsPage()">
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" :style="'width:' + scrollProgress + '%'" @scroll.window="updateScroll()"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="fixed top-0 left-0 w-full z-[1000] backdrop-blur-md bg-midnight/80 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="font-display font-extrabold text-xl text-lime">~/rahul <span class="text-white/40">.dev</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">workshops</a>
+      <a href="projects.html" class="text-sm text-electric transition-colors duration-300 border-b border-electric pb-0.5">projects</a>
+      <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors duration-300">community</a>
+      <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors duration-300">meta</a>
+      <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">travel</a>
+      <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">videos</a>
+    </div>
+    <button @click="mobileNav = !mobileNav" class="md:hidden text-white/60 text-2xl" aria-label="Toggle menu">
+      <span x-text="mobileNav ? '✕' : '☰'"></span>
+    </button>
+  </div>
+  <!-- Mobile nav dropdown -->
+  <div x-show="mobileNav" x-transition class="md:hidden border-t border-white/5 bg-midnight/95 backdrop-blur-xl px-6 py-4 flex flex-col gap-3">
+    <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors">workshops</a>
+    <a href="projects.html" class="text-sm text-electric transition-colors">projects</a>
+    <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors">community</a>
+    <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors">meta</a>
+    <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors">travel</a>
+    <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors">videos</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="min-h-[60vh] flex items-center relative overflow-hidden pt-24 pb-12 px-6">
+  <!-- Background blobs -->
+  <div class="absolute top-20 right-10 w-72 h-72 bg-electric/10 blur-3xl" style="animation: morph 8s ease-in-out infinite;"></div>
+  <div class="absolute bottom-10 left-10 w-96 h-96 bg-grape/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -4s;"></div>
+
+  <div class="max-w-6xl mx-auto w-full z-10">
+    <div class="mb-4">
+      <span class="font-mono text-electric text-sm tracking-widest">02 //</span>
+    </div>
+    <h1 class="font-display font-extrabold text-5xl md:text-7xl lg:text-8xl leading-none mb-6">
+      <span class="text-white">Projects</span>
+    </h1>
+    <p class="font-mono text-white/40 text-sm md:text-base max-w-2xl leading-relaxed mb-8">
+      from blockchain wallets to ML classifiers, frappe apps to e-commerce platforms.
+      <br>here's everything i've built, shipped, and contributed to.
+    </p>
+
+    <!-- Mini terminal prompt -->
+    <div class="inline-flex items-center gap-3 bg-smoke border border-white/10 rounded-lg px-4 py-2.5">
+      <span class="text-grape font-mono text-sm">$</span>
+      <span class="font-mono text-sm text-white/50">ls -la ~/projects/</span>
+      <span class="w-2 h-4 bg-lime inline-block" style="animation: blink-caret 1s step-end infinite;"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<section class="py-8 px-6 border-y border-white/5 bg-smoke/30">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-3 md:grid-cols-5 gap-6" x-data="{ shown: false }" x-intersect:enter="shown = true">
+      <div class="text-center">
+        <div class="font-display font-extrabold text-3xl md:text-4xl text-electric" x-text="shown ? '58' : '0'" x-transition>58</div>
+        <div class="font-mono text-[10px] text-white/40 mt-1">repositories</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-3xl md:text-4xl text-lime" x-text="shown ? '262' : '0'" x-transition>262</div>
+        <div class="font-mono text-[10px] text-white/40 mt-1">PRs merged</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-3xl md:text-4xl text-coral" x-text="shown ? '6' : '0'" x-transition>6</div>
+        <div class="font-mono text-[10px] text-white/40 mt-1">frappe core PRs</div>
+      </div>
+      <div class="hidden md:block text-center">
+        <div class="font-display font-extrabold text-3xl md:text-4xl text-grape" x-text="shown ? '9' : '0'" x-transition>9</div>
+        <div class="font-mono text-[10px] text-white/40 mt-1">featured projects</div>
+      </div>
+      <div class="hidden md:block text-center">
+        <div class="font-display font-extrabold text-3xl md:text-4xl text-white/60">7+</div>
+        <div class="font-mono text-[10px] text-white/40 mt-1">languages used</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LANGUAGE BAR ============ -->
+<section class="py-6 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="font-mono text-[10px] text-white/30">languages //</span>
+    </div>
+    <div class="flex rounded-full h-2 overflow-hidden bg-smoke border border-white/5">
+      <div class="bg-lime h-full" style="width: 30%;" title="Python"></div>
+      <div class="bg-electric h-full" style="width: 28%;" title="JavaScript"></div>
+      <div class="bg-coral h-full" style="width: 12%;" title="TypeScript"></div>
+      <div class="bg-grape h-full" style="width: 10%;" title="HTML/CSS"></div>
+      <div class="bg-white/20 h-full" style="width: 8%;" title="SQL"></div>
+      <div class="bg-lime/40 h-full" style="width: 7%;" title="Solidity"></div>
+      <div class="bg-electric/40 h-full" style="width: 5%;" title="Other"></div>
+    </div>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-lime inline-block"></span>Python 30%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-electric inline-block"></span>JavaScript 28%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-coral inline-block"></span>TypeScript 12%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-grape inline-block"></span>HTML/CSS 10%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-white/20 inline-block"></span>SQL 8%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-lime/40 inline-block"></span>Solidity 7%</span>
+      <span class="flex items-center gap-1.5 font-mono text-[10px] text-white/40"><span class="w-2 h-2 rounded-full bg-electric/40 inline-block"></span>Other 5%</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TERMINAL FILE EXPLORER ============ -->
+<section class="py-12 px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Terminal Window -->
+    <div class="bg-smoke border border-white/10 rounded-2xl overflow-hidden shadow-2xl shadow-electric/5">
+
+      <!-- Terminal Title Bar -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-smoke">
+        <div class="flex items-center gap-2">
+          <div class="w-3 h-3 rounded-full bg-coral"></div>
+          <div class="w-3 h-3 rounded-full bg-lime"></div>
+          <div class="w-3 h-3 rounded-full bg-electric"></div>
+          <span class="text-white/30 text-xs ml-3 font-mono">rahul@portfolio:~/projects</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1">
+          <span class="text-white/20 text-[10px] font-mono">zsh</span>
+        </div>
+      </div>
+
+      <!-- Tab bar (directory tabs) -->
+      <div class="flex items-center border-b border-white/5 bg-midnight/50 px-2 overflow-x-auto">
+        <button
+          @click="activeTab = 'personal'"
+          class="font-mono text-xs px-4 py-2.5 transition-all duration-200 border-b-2 whitespace-nowrap"
+          :class="activeTab === 'personal' ? 'text-lime border-lime bg-lime/5' : 'text-white/40 border-transparent hover:text-white/60'"
+          aria-label="Show personal projects">
+          ~/personal/
+        </button>
+        <button
+          @click="activeTab = 'work'"
+          class="font-mono text-xs px-4 py-2.5 transition-all duration-200 border-b-2 whitespace-nowrap"
+          :class="activeTab === 'work' ? 'text-electric border-electric bg-electric/5' : 'text-white/40 border-transparent hover:text-white/60'"
+          aria-label="Show work projects">
+          ~/work/
+        </button>
+        <button
+          @click="activeTab = 'frappe-core'"
+          class="font-mono text-xs px-4 py-2.5 transition-all duration-200 border-b-2 whitespace-nowrap"
+          :class="activeTab === 'frappe-core' ? 'text-grape border-grape bg-grape/5' : 'text-white/40 border-transparent hover:text-white/60'"
+          aria-label="Show frappe core contributions">
+          ~/frappe-core/
+        </button>
+      </div>
+
+      <!-- Terminal Content -->
+      <div class="p-4 md:p-6">
+
+        <!-- ===== PERSONAL TAB ===== -->
+        <div x-show="activeTab === 'personal'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+
+          <!-- ls -la header -->
+          <div class="mb-4">
+            <div class="text-white/40 font-mono text-xs mb-1">$ ls -la ~/projects/personal/</div>
+            <div class="font-mono text-[10px] text-white/20">total 5 &mdash; drwxr-xr-x rahul staff</div>
+          </div>
+
+          <!-- Column headers (desktop) -->
+          <div class="hidden md:grid grid-cols-12 gap-2 font-mono text-[10px] text-white/20 px-3 py-1.5 border-b border-white/5 mb-1">
+            <div class="col-span-1">perms</div>
+            <div class="col-span-3">name</div>
+            <div class="col-span-2">lang</div>
+            <div class="col-span-1">status</div>
+            <div class="col-span-3">description</div>
+            <div class="col-span-2 text-right">action</div>
+          </div>
+
+          <!-- Project Row: Creto -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'creto' ? openProject = null : openProject = 'creto'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-lime text-sm" x-text="openProject === 'creto' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-lime font-bold">Creto/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-electric">React Native</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">Blockchain crypto wallet</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/Rl0007/Creto" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Creto Expanded -->
+          <div x-show="openProject === 'creto'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <h3 class="font-display font-bold text-lg text-lime mb-2">Creto</h3>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  A blockchain cryptocurrency wallet application built with React Native. Enables users to manage crypto assets, send and receive transactions, and interact with decentralized applications. Built using web3.js and ethers.js for blockchain interactions.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">React Native</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">web3.js</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">ethers.js</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">Blockchain</span>
+                </div>
+                <a href="https://github.com/Rl0007/Creto" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-lime px-4 py-2 rounded-lg hover:bg-lime/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <!-- Commit activity visualization -->
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-lime/20 rounded-t" style="height: 40%;"></div>
+                  <div class="flex-1 bg-lime/30 rounded-t" style="height: 70%;"></div>
+                  <div class="flex-1 bg-lime/50 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-lime/40 rounded-t" style="height: 55%;"></div>
+                  <div class="flex-1 bg-lime/60 rounded-t" style="height: 85%;"></div>
+                  <div class="flex-1 bg-lime/30 rounded-t" style="height: 45%;"></div>
+                  <div class="flex-1 bg-lime/20 rounded-t" style="height: 30%;"></div>
+                  <div class="flex-1 bg-lime/40 rounded-t" style="height: 60%;"></div>
+                  <div class="flex-1 bg-lime/70 rounded-t" style="height: 90%;"></div>
+                  <div class="flex-1 bg-lime/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-lime/20 rounded-t" style="height: 25%;"></div>
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 15%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: Face Mask Detection -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'facemask' ? openProject = null : openProject = 'facemask'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-electric text-sm" x-text="openProject === 'facemask' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-electric font-bold">FaceMaskML/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-lime">TensorFlow</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">ML classifier for masks</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/Rl0007/Face-mask-detection-ML" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Face Mask Expanded -->
+          <div x-show="openProject === 'facemask'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <h3 class="font-display font-bold text-lg text-electric mb-2">Face Mask Detection</h3>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  Machine learning classifier that detects whether a person is wearing a face mask or not. Built using TensorFlow and trained on a custom dataset. Uses convolutional neural networks for real-time image classification.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">TensorFlow</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">Python</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">CNN</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">OpenCV</span>
+                </div>
+                <a href="https://github.com/Rl0007/Face-mask-detection-ML" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-electric px-4 py-2 rounded-lg hover:bg-electric/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-electric/30 rounded-t" style="height: 50%;"></div>
+                  <div class="flex-1 bg-electric/50 rounded-t" style="height: 80%;"></div>
+                  <div class="flex-1 bg-electric/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-electric/50 rounded-t" style="height: 65%;"></div>
+                  <div class="flex-1 bg-electric/30 rounded-t" style="height: 40%;"></div>
+                  <div class="flex-1 bg-electric/20 rounded-t" style="height: 20%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 10%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-electric/10 rounded-t" style="height: 5%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: Library Management -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'library' ? openProject = null : openProject = 'library'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-coral text-sm" x-text="openProject === 'library' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-coral font-bold">LibraryMgmt/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-grape">Flask + React</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">Full-stack library app</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/Rl0007/library-management" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Library Management Expanded -->
+          <div x-show="openProject === 'library'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <h3 class="font-display font-bold text-lg text-coral mb-2">Library Management</h3>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  Full-stack library management system with Flask backend, React frontend, and SQLAlchemy ORM. Features Frappe API integration for book data, member management, borrowing workflows, and fine calculations. Clean dashboard with search, sort, and filter capabilities.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">Flask</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">React</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">SQLAlchemy</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">Frappe API</span>
+                </div>
+                <a href="https://github.com/Rl0007/library-management" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-coral px-4 py-2 rounded-lg hover:bg-coral/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-coral/20 rounded-t" style="height: 30%;"></div>
+                  <div class="flex-1 bg-coral/40 rounded-t" style="height: 55%;"></div>
+                  <div class="flex-1 bg-coral/60 rounded-t" style="height: 85%;"></div>
+                  <div class="flex-1 bg-coral/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-coral/50 rounded-t" style="height: 70%;"></div>
+                  <div class="flex-1 bg-coral/40 rounded-t" style="height: 50%;"></div>
+                  <div class="flex-1 bg-coral/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-coral/20 rounded-t" style="height: 20%;"></div>
+                  <div class="flex-1 bg-coral/10 rounded-t" style="height: 10%;"></div>
+                  <div class="flex-1 bg-coral/10 rounded-t" style="height: 10%;"></div>
+                  <div class="flex-1 bg-coral/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-coral/10 rounded-t" style="height: 5%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: Facsimile -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'facsimile' ? openProject = null : openProject = 'facsimile'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-grape text-sm" x-text="openProject === 'facsimile' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-grape font-bold">Facsimile/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-coral">three-fiber</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">3D model storage app</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/Rl0007/Facsimile" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Facsimile Expanded -->
+          <div x-show="openProject === 'facsimile'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <h3 class="font-display font-bold text-lg text-grape mb-2">Facsimile</h3>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  A 3D model storage and viewer application built with React and react-three-fiber. Users can upload, store, and interactively view 3D models directly in the browser. Features orbit controls, lighting adjustments, and model metadata management.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">React</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">react-three-fiber</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">Three.js</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">WebGL</span>
+                </div>
+                <a href="https://github.com/Rl0007/Facsimile" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-grape px-4 py-2 rounded-lg hover:bg-grape/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-grape/20 rounded-t" style="height: 25%;"></div>
+                  <div class="flex-1 bg-grape/30 rounded-t" style="height: 45%;"></div>
+                  <div class="flex-1 bg-grape/50 rounded-t" style="height: 75%;"></div>
+                  <div class="flex-1 bg-grape/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-grape/60 rounded-t" style="height: 80%;"></div>
+                  <div class="flex-1 bg-grape/40 rounded-t" style="height: 50%;"></div>
+                  <div class="flex-1 bg-grape/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-grape/20 rounded-t" style="height: 25%;"></div>
+                  <div class="flex-1 bg-grape/10 rounded-t" style="height: 15%;"></div>
+                  <div class="flex-1 bg-grape/10 rounded-t" style="height: 10%;"></div>
+                  <div class="flex-1 bg-grape/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-grape/10 rounded-t" style="height: 5%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: Mapview -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'mapview' ? openProject = null : openProject = 'mapview'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-lime text-sm" x-text="openProject === 'mapview' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-lime font-bold">Mapview/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-lime">GeoDjango</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">Geospatial web app</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/Rl0007/mapview" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mapview Expanded -->
+          <div x-show="openProject === 'mapview'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <h3 class="font-display font-bold text-lg text-lime mb-2">Mapview</h3>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  A geospatial web application built with GeoDjango and PostGIS for spatial database operations. Features interactive maps powered by Leaflet.js, enabling users to create, query, and visualize geographic data with custom markers, polygons, and heatmaps.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">GeoDjango</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">PostGIS</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">Leaflet.js</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">PostgreSQL</span>
+                </div>
+                <a href="https://github.com/Rl0007/mapview" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-lime px-4 py-2 rounded-lg hover:bg-lime/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 15%;"></div>
+                  <div class="flex-1 bg-lime/20 rounded-t" style="height: 30%;"></div>
+                  <div class="flex-1 bg-lime/40 rounded-t" style="height: 60%;"></div>
+                  <div class="flex-1 bg-lime/60 rounded-t" style="height: 90%;"></div>
+                  <div class="flex-1 bg-lime/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-lime/50 rounded-t" style="height: 65%;"></div>
+                  <div class="flex-1 bg-lime/30 rounded-t" style="height: 40%;"></div>
+                  <div class="flex-1 bg-lime/20 rounded-t" style="height: 25%;"></div>
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 10%;"></div>
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 5%;"></div>
+                  <div class="flex-1 bg-lime/10 rounded-t" style="height: 5%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- End listing -->
+          <div class="px-3 py-2 mt-2">
+            <span class="font-mono text-[10px] text-white/20">5 items &mdash; 48.2 MB total</span>
+          </div>
+        </div>
+
+        <!-- ===== WORK TAB ===== -->
+        <div x-show="activeTab === 'work'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+
+          <!-- ls -la header -->
+          <div class="mb-4">
+            <div class="text-white/40 font-mono text-xs mb-1">$ ls -la ~/projects/work/ <span class="text-white/20"># @ BWH Studios</span></div>
+            <div class="font-mono text-[10px] text-white/20">total 4 &mdash; drwxr-xr-x rahul bwh-studios</div>
+          </div>
+
+          <!-- Column headers (desktop) -->
+          <div class="hidden md:grid grid-cols-12 gap-2 font-mono text-[10px] text-white/20 px-3 py-1.5 border-b border-white/5 mb-1">
+            <div class="col-span-1">perms</div>
+            <div class="col-span-3">name</div>
+            <div class="col-span-2">stack</div>
+            <div class="col-span-1">status</div>
+            <div class="col-span-3">description</div>
+            <div class="col-span-2 text-right">action</div>
+          </div>
+
+          <!-- Project Row: Fosslancer -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'fosslancer' ? openProject = null : openProject = 'fosslancer'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-electric text-sm" x-text="openProject === 'fosslancer' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-electric font-bold">Fosslancer/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-lime">Frappe</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">FOSS freelancer platform</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <a href="https://github.com/BuildWithHussain/fosslancer" target="_blank" rel="noopener" class="font-mono text-[10px] text-electric hover:text-lime transition-colors" @click.stop>view repo</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fosslancer Expanded -->
+          <div x-show="openProject === 'fosslancer'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <h3 class="font-display font-bold text-lg text-electric">Fosslancer</h3>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-electric/10 text-electric border border-electric/20">open source</span>
+                </div>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  An open-source freelancer platform built on the Frappe Framework under the BuildWithHussain initiative. Enables freelancers and clients to connect, manage projects, track milestones, and handle payments within the Frappe ecosystem.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">Frappe</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">Python</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">JavaScript</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">MariaDB</span>
+                </div>
+                <a href="https://github.com/BuildWithHussain/fosslancer" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-electric px-4 py-2 rounded-lg hover:bg-electric/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  GitHub
+                </a>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-electric/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-electric/40 rounded-t" style="height: 55%;"></div>
+                  <div class="flex-1 bg-electric/50 rounded-t" style="height: 70%;"></div>
+                  <div class="flex-1 bg-electric/60 rounded-t" style="height: 85%;"></div>
+                  <div class="flex-1 bg-electric/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-electric/60 rounded-t" style="height: 80%;"></div>
+                  <div class="flex-1 bg-electric/50 rounded-t" style="height: 65%;"></div>
+                  <div class="flex-1 bg-electric/40 rounded-t" style="height: 50%;"></div>
+                  <div class="flex-1 bg-electric/30 rounded-t" style="height: 40%;"></div>
+                  <div class="flex-1 bg-electric/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-electric/20 rounded-t" style="height: 25%;"></div>
+                  <div class="flex-1 bg-electric/20 rounded-t" style="height: 20%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: LS Shop -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'lsshop' ? openProject = null : openProject = 'lsshop'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-lime text-sm" x-text="openProject === 'lsshop' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-lime font-bold">LSShop/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-electric">ERPNext</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">E-commerce + ERPNext</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <span class="font-mono text-[10px] text-white/20">proprietary</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LS Shop Expanded -->
+          <div x-show="openProject === 'lsshop'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <h3 class="font-display font-bold text-lg text-lime">LS Shop</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime border border-lime/20">BWH Studios</span>
+              </div>
+              <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                Open source e-commerce integration built on top of ERPNext. Provides seamless inventory synchronization, order management, and storefront capabilities directly within the Frappe/ERPNext ecosystem. Handles product catalogs, shopping cart, checkout flows, and order fulfillment.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">ERPNext</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">Frappe</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">Python</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">JavaScript</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: Nano Press -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'nanopress' ? openProject = null : openProject = 'nanopress'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-coral text-sm" x-text="openProject === 'nanopress' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-coral font-bold">NanoPress/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-grape">Frappe + UI</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">Landing page + sidebar</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <span class="font-mono text-[10px] text-white/20">proprietary</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nano Press Expanded -->
+          <div x-show="openProject === 'nanopress'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <h3 class="font-display font-bold text-lg text-coral">Nano Press</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-coral/10 text-coral border border-coral/20">BWH Studios</span>
+              </div>
+              <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                Implemented the landing page and sidebar UI for Nano Press. Focus on responsive design, clean component architecture, and smooth navigation. Built modular, reusable UI components following modern frontend practices.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">Frappe</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">Vue.js</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">TailwindCSS</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">UI/UX</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Row: SA Ecom -->
+          <div class="terminal-row rounded-lg cursor-pointer" @click="openProject === 'saecom' ? openProject = null : openProject = 'saecom'">
+            <div class="grid grid-cols-12 gap-2 items-center px-3 py-3 border-b border-white/5">
+              <div class="col-span-1 hidden md:block">
+                <span class="font-mono text-[10px] text-white/15">drwx</span>
+              </div>
+              <div class="col-span-8 md:col-span-3 flex items-center gap-2">
+                <span class="text-grape text-sm" x-text="openProject === 'saecom' ? '&#9660;' : '&#9654;'"></span>
+                <span class="font-mono text-sm text-grape font-bold">SAEcom/</span>
+              </div>
+              <div class="col-span-4 md:col-span-2 hidden md:block">
+                <span class="font-mono text-[10px] text-coral">Full-stack</span>
+              </div>
+              <div class="col-span-4 md:col-span-1 flex justify-end md:justify-start">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-lime/10 text-lime">live</span>
+              </div>
+              <div class="col-span-12 md:col-span-3 hidden md:block">
+                <span class="font-mono text-[10px] text-white/40">E-comm + payments + RTL</span>
+              </div>
+              <div class="col-span-12 md:col-span-2 hidden md:flex justify-end">
+                <span class="font-mono text-[10px] text-white/20">proprietary</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SA Ecom Expanded -->
+          <div x-show="openProject === 'saecom'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak class="bg-midnight/60 border border-white/5 rounded-xl mx-1 mb-2 p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <h3 class="font-display font-bold text-lg text-grape">SA Ecom</h3>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-grape/10 text-grape border border-grape/20">BWH Studios</span>
+                </div>
+                <p class="font-mono text-xs text-white/50 leading-relaxed mb-4">
+                  A full-featured e-commerce platform built for the Saudi Arabian market. Integrates Tabby (buy now, pay later) and Telr payment gateways. Features complete RTL (right-to-left) support and Arabic internationalization (i18n) for a seamless Arabic-first user experience.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">Frappe</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-electric/10 text-electric border border-electric/20">Tabby</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">Telr</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">RTL / i18n</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-white/5 text-white/50 border border-white/10">Arabic</span>
+                </div>
+                <!-- RTL preview -->
+                <div class="bg-smoke border border-white/5 rounded-lg p-3 font-mono text-[10px]" dir="rtl">
+                  <span class="text-white/30">// RTL support preview</span><br>
+                  <span class="text-grape">&lt;html</span> <span class="text-electric">dir=</span><span class="text-lime">"rtl"</span> <span class="text-electric">lang=</span><span class="text-lime">"ar"</span><span class="text-grape">&gt;</span><br>
+                  <span class="text-white/40">&nbsp;&nbsp;</span><span class="text-coral">&lt;h1&gt;</span><span class="text-white/60">&#1605;&#1585;&#1581;&#1576;&#1575; &#1576;&#1603;&#1605;</span><span class="text-coral">&lt;/h1&gt;</span>
+                </div>
+              </div>
+              <div class="flex-shrink-0 w-full md:w-48">
+                <div class="font-mono text-[10px] text-white/30 mb-2">commit activity</div>
+                <div class="flex items-end gap-1 h-16">
+                  <div class="flex-1 bg-grape/20 rounded-t" style="height: 20%;"></div>
+                  <div class="flex-1 bg-grape/30 rounded-t" style="height: 40%;"></div>
+                  <div class="flex-1 bg-grape/40 rounded-t" style="height: 60%;"></div>
+                  <div class="flex-1 bg-grape/50 rounded-t" style="height: 75%;"></div>
+                  <div class="flex-1 bg-grape/60 rounded-t" style="height: 90%;"></div>
+                  <div class="flex-1 bg-grape/70 rounded-t" style="height: 100%;"></div>
+                  <div class="flex-1 bg-grape/60 rounded-t" style="height: 85%;"></div>
+                  <div class="flex-1 bg-grape/50 rounded-t" style="height: 70%;"></div>
+                  <div class="flex-1 bg-grape/40 rounded-t" style="height: 55%;"></div>
+                  <div class="flex-1 bg-grape/30 rounded-t" style="height: 45%;"></div>
+                  <div class="flex-1 bg-grape/30 rounded-t" style="height: 35%;"></div>
+                  <div class="flex-1 bg-grape/20 rounded-t" style="height: 25%;"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="font-mono text-[8px] text-white/20">Jan</span>
+                  <span class="font-mono text-[8px] text-white/20">Dec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- End listing -->
+          <div class="px-3 py-2 mt-2">
+            <span class="font-mono text-[10px] text-white/20">4 items &mdash; collaborative @ BWH Studios LLP</span>
+          </div>
+        </div>
+
+        <!-- ===== FRAPPE CORE TAB ===== -->
+        <div x-show="activeTab === 'frappe-core'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+
+          <!-- git log header -->
+          <div class="mb-6">
+            <div class="text-white/40 font-mono text-xs mb-1">$ git log --oneline --author="rahul" frappe/frappe</div>
+            <div class="font-mono text-[10px] text-white/20">showing 6 merged pull requests to frappe/frappe core</div>
+          </div>
+
+          <!-- Commit list (git log style) -->
+          <div class="space-y-0 relative">
+
+            <!-- Commit 1 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-grape/20 border-2 border-grape flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-grape"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-grape/60 shrink-0">a3f2c8d</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-coral font-bold">fix:</span> offset child row index by 1
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+            <!-- Commit 2 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-grape/20 border-2 border-grape flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-grape"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-grape/60 shrink-0">b7e1d4f</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-coral font-bold">fix:</span> handle get_count for doctypes with reserved keywords
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+            <!-- Commit 3 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-grape/20 border-2 border-grape flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-grape"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-grape/60 shrink-0">c9a5e2b</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-coral font-bold">fix:</span> trim preload Link header to stay under size limits
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+            <!-- Commit 4 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-grape/20 border-2 border-grape flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-grape"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-grape/60 shrink-0">d2f8a1c</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-coral font-bold">fix:</span> populate filters for number card of type report
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+            <!-- Commit 5 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-electric/20 border-2 border-electric flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-electric"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-electric/60 shrink-0">e5b3c7a</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-lime font-bold">feat:</span> allow users to export report in background
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+            <!-- Commit 6 -->
+            <div class="relative commit-line pl-10 py-4 border-b border-white/5 group hover:bg-grape/5 transition-colors rounded-lg cursor-default">
+              <div class="absolute left-3 top-5 w-5 h-5 rounded-full bg-grape/20 border-2 border-grape flex items-center justify-center z-10">
+                <div class="w-1.5 h-1.5 rounded-full bg-grape"></div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                <span class="font-mono text-[10px] text-grape/60 shrink-0">f1d9e4b</span>
+                <span class="font-mono text-xs text-white/70 flex-1">
+                  <span class="text-coral font-bold">fix:</span> sync user block_modules on update
+                </span>
+                <span class="font-mono text-[10px] text-white/20 shrink-0">frappe/frappe</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-lime/10 text-lime shrink-0">merged</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Summary -->
+          <div class="mt-6 bg-midnight/60 border border-white/5 rounded-xl p-4 md:p-6">
+            <div class="flex flex-col md:flex-row gap-6 items-start">
+              <div class="flex-1">
+                <div class="font-mono text-[10px] text-white/30 mb-3">$ git shortlog -sn --author="rahul" | head -1</div>
+                <div class="flex items-baseline gap-3 mb-4">
+                  <span class="font-display font-extrabold text-4xl text-grape">6</span>
+                  <span class="font-mono text-sm text-white/50">PRs merged into frappe/frappe core</span>
+                </div>
+                <p class="font-mono text-xs text-white/40 leading-relaxed mb-4">
+                  Contributions span bug fixes in child table indexing, SQL reserved keyword handling, HTTP header optimization, number card filters, background report exports, and user module sync. Each PR went through rigorous review by core maintainers.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-coral/10 text-coral border border-coral/20">5 fixes</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-lime/10 text-lime border border-lime/20">1 feature</span>
+                  <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-grape/10 text-grape border border-grape/20">all merged</span>
+                </div>
+              </div>
+              <div class="flex-shrink-0">
+                <a href="https://github.com/frappe/frappe/pulls?q=is%3Apr+author%3ARl0007+is%3Amerged" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-xs text-midnight bg-grape px-4 py-2 rounded-lg hover:bg-grape/90 transition-colors font-bold">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  View on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CTA / ALL REPOS ============ -->
+<section class="py-16 px-6">
+  <div class="max-w-4xl mx-auto text-center">
+    <div class="bg-smoke border border-white/5 rounded-2xl p-8 md:p-12 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-electric/5 to-grape/5 pointer-events-none"></div>
+      <div class="relative z-10">
+        <span class="font-mono text-electric text-xs tracking-widest">MORE //</span>
+        <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 mb-4">
+          Want to see <span class="font-hand text-lime text-2xl md:text-3xl inline-block rotate-[3deg]">everything?</span>
+        </h2>
+        <p class="font-mono text-white/40 text-sm mb-8 max-w-lg mx-auto leading-relaxed">
+          These are just the highlights. There are 58 repositories on GitHub, from experiments and prototypes to production-ready applications.
+        </p>
+
+        <!-- Terminal-style command -->
+        <div class="inline-block bg-midnight border border-white/10 rounded-xl px-6 py-4 mb-8 text-left">
+          <div class="font-mono text-xs">
+            <span class="text-grape">$</span> <span class="text-white/50">open</span> <span class="text-lime">https://github.com/rl0007?tab=repositories</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-mono text-sm text-midnight bg-lime px-6 py-3 rounded-xl hover:bg-lime/90 transition-colors font-bold">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Browse All Repos
+          </a>
+          <a href="index.html" class="inline-flex items-center gap-2 font-mono text-sm text-white/50 border border-white/10 px-6 py-3 rounded-xl hover:border-white/30 hover:text-white/70 transition-all">
+            Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="py-20 px-6 border-t border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <h3 class="font-display font-extrabold text-2xl text-lime mb-4">~/rahul.dev</h3>
+        <p class="font-mono text-xs text-white/40 leading-relaxed">Built with Tailwind CSS, Alpine.js, and an unreasonable amount of attention to detail. Powered by caffeine and mountain air.</p>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Pages</h4>
+        <div class="flex flex-col gap-2">
+          <a href="workshops.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">-&gt; workshops</a>
+          <a href="projects.html" class="font-mono text-xs text-electric transition-colors">-&gt; projects</a>
+          <a href="community.html" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">-&gt; community</a>
+          <a href="meta.html" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">-&gt; meta</a>
+          <a href="travel.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">-&gt; travel</a>
+          <a href="videos.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">-&gt; videos</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Connect</h4>
+        <div class="flex flex-col gap-2">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">-&gt; github</a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">-&gt; linkedin</a>
+          <a href="https://rl0007.com" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">-&gt; website</a>
+          <a href="mailto:12agrawalrahul@gmail.com" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">-&gt; email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-white/20">
+        &copy; 2026 Rahul Agrawal &middot; built from Jagdalpur with &#9829;
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[10px] text-white/20">v5.0</span>
+        <span class="font-mono text-[10px] text-white/10">|</span>
+        <button class="font-mono text-[10px] text-white/20 hover:text-lime transition-colors" @click="window.scrollTo({top:0,behavior:'smooth'})">&#8593; back to top</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ALPINE.JS COMPONENTS ============ -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('projectsPage', () => ({
+    mobileNav: false,
+    scrollProgress: 0,
+    activeTab: 'personal',
+    openProject: null,
+    updateScroll() {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      this.scrollProgress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    }
+  }));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshops — Rahul Agrawal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+      },
+      colors: {
+        lime: '#c8ff00',
+        electric: '#4deeea',
+        coral: '#ff6b6b',
+        grape: '#a855f7',
+        midnight: '#0a0a0f',
+        smoke: '#1a1a2e',
+        ash: '#2a2a3e',
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0f; color: #e0e0e0; font-family: 'Space Mono', monospace; overflow-x: hidden; }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #c8ff00; border-radius: 3px; }
+
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+  @keyframes scan {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100%; }
+  }
+  @keyframes stamp {
+    0% { transform: scale(3) rotate(-15deg); opacity: 0; }
+    60% { transform: scale(1) rotate(-15deg); opacity: 0.9; }
+    100% { transform: scale(1) rotate(-15deg); opacity: 0.7; }
+  }
+
+  .ticket-hover {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ticket-hover:hover {
+    transform: translateY(-6px) rotate(-0.5deg);
+  }
+
+  .barcode-stripe {
+    display: inline-block;
+    height: 100%;
+    background: currentColor;
+  }
+
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #c8ff00, #4deeea, #a855f7, #ff6b6b);
+    z-index: 10001; transition: width 0.1s;
+  }
+</style>
+</head>
+
+<body class="grain" x-data="workshopPage()">
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" :style="'width:' + scrollProgress + '%'" @scroll.window="updateScroll()"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="fixed top-0 left-0 w-full z-[1000] backdrop-blur-md bg-midnight/80 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="font-display font-extrabold text-xl text-lime">~/rahul <span class="text-white/40">.dev</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="workshops.html" class="text-sm text-lime transition-colors duration-300">workshops</a>
+      <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">projects</a>
+      <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors duration-300">community</a>
+      <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors duration-300">meta</a>
+      <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">travel</a>
+      <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">videos</a>
+    </div>
+    <button @click="mobileNav = !mobileNav" class="md:hidden text-white/60 text-2xl" aria-label="Toggle menu">
+      <span x-text="mobileNav ? '✕' : '☰'"></span>
+    </button>
+  </div>
+  <!-- Mobile nav dropdown -->
+  <div x-show="mobileNav" x-transition class="md:hidden border-t border-white/5 bg-midnight/95 backdrop-blur-xl px-6 py-4 flex flex-col gap-3">
+    <a href="workshops.html" class="text-sm text-lime transition-colors">workshops</a>
+    <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors">projects</a>
+    <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors">community</a>
+    <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors">meta</a>
+    <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors">travel</a>
+    <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors">videos</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="min-h-[70vh] flex items-center justify-center relative overflow-hidden pt-24 pb-12 px-6">
+  <!-- Background blobs -->
+  <div class="absolute top-20 left-10 w-72 h-72 bg-lime/10 blur-3xl" style="animation: morph 8s ease-in-out infinite;"></div>
+  <div class="absolute bottom-10 right-10 w-80 h-80 bg-electric/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -4s;"></div>
+  <div class="absolute top-1/3 right-1/4 w-64 h-64 bg-grape/5 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -2s;"></div>
+
+  <div class="text-center z-10 max-w-4xl mx-auto">
+    <div class="mb-6">
+      <span class="inline-block bg-lime/10 border border-lime/30 text-lime text-xs font-mono px-4 py-2 rounded-full">
+        FOSS United Workshop Conductor
+      </span>
+    </div>
+
+    <div class="font-mono text-white/30 text-sm tracking-widest mb-4">01 // WORKSHOPS</div>
+
+    <h1 class="font-display font-extrabold text-5xl md:text-7xl lg:text-8xl leading-none mb-6">
+      <span class="block text-white">Teaching</span>
+      <span class="block text-transparent bg-clip-text bg-gradient-to-r from-lime via-electric to-grape">
+        Git & GitHub
+      </span>
+    </h1>
+
+    <p class="font-mono text-white/50 text-sm md:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+      from the basics of <span class="text-lime">git init</span> to advanced workflows with
+      <span class="text-electric">rebasing</span>, <span class="text-grape">cherry-picking</span>,
+      and <span class="text-coral">open source collaboration</span>.
+      <br>
+      <span class="font-hand text-lg text-lime">4 workshops. 1 mission: make git less scary.</span>
+    </p>
+
+    <!-- Scroll indicator -->
+    <div class="mt-12 flex flex-col items-center gap-2 text-white/30">
+      <span class="text-xs font-mono">scroll for tickets</span>
+      <div class="w-5 h-8 border-2 border-white/20 rounded-full flex justify-center pt-1">
+        <div class="w-1 h-2 bg-lime rounded-full animate-bounce"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS BAR ============ -->
+<section class="py-10 px-6 border-y border-white/5 bg-smoke/30">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8" x-data="{ shown: false }" x-intersect:enter="shown = true">
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-lime">4</div>
+        <div class="font-mono text-xs text-white/40 mt-1">workshops delivered</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-electric">FOSS</div>
+        <div class="font-mono text-xs text-white/40 mt-1">United community</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-coral">IIT</div>
+        <div class="font-mono text-xs text-white/40 mt-1">Bhilai campus</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-extrabold text-4xl md:text-5xl text-grape">Git</div>
+        <div class="font-mono text-xs text-white/40 mt-1">& GitHub focused</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKETS ============ -->
+<section class="py-24 px-6">
+  <div class="max-w-4xl mx-auto">
+
+    <div class="mb-16 text-center" x-intersect="$el.classList.add('animate-fade-in')">
+      <span class="font-mono text-lime text-sm tracking-widest">YOUR TICKETS //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-5xl mt-2 text-white">
+        Event <span class="font-hand text-electric text-3xl md:text-4xl inline-block rotate-[-3deg]">passes</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-4 max-w-lg mx-auto">
+        click any ticket to flip it over and reveal session details.
+      </p>
+    </div>
+
+    <div class="space-y-10">
+
+      <!-- TICKET 1 — IIT Bhilai In-Person -->
+      <article class="ticket-hover" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out;">
+        <div class="bg-smoke border border-white/10 rounded-2xl overflow-hidden relative">
+          <!-- Top color bar -->
+          <div class="h-1.5 bg-gradient-to-r from-lime via-electric to-lime"></div>
+
+          <div class="flex flex-col md:flex-row">
+            <!-- Main ticket body -->
+            <div class="flex-1 p-6 md:p-8">
+              <div class="flex items-start justify-between mb-5">
+                <div>
+                  <div class="font-mono text-[10px] text-white/30 tracking-widest mb-1">TICKET NO.</div>
+                  <div class="font-display font-extrabold text-2xl text-lime">WS-001</div>
+                </div>
+                <div class="relative">
+                  <span class="inline-block bg-lime/10 border border-lime/30 text-lime text-[10px] font-mono px-3 py-1 rounded-full uppercase tracking-wider">Completed</span>
+                  <!-- Stamp overlay -->
+                  <div class="absolute -top-2 -right-2 text-lime/20 font-display font-extrabold text-3xl" style="animation: stamp 0.8s ease-out forwards; animation-delay: 0.5s; opacity: 0; transform: scale(3) rotate(-15deg);">
+                    DONE
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-xl md:text-2xl text-white mb-2">
+                Git & GitHub Fundamentals
+              </h3>
+              <p class="font-mono text-white/40 text-xs mb-5">
+                In-person workshop at IIT Bhilai covering version control from scratch.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs">
+                <div>
+                  <span class="text-white/30 block">VENUE</span>
+                  <span class="text-electric">IIT Bhilai Campus</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">FORMAT</span>
+                  <span class="text-coral">In-Person</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">ORGANIZER</span>
+                  <span class="text-grape">FOSS United</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">TOPIC</span>
+                  <span class="text-lime">Git & GitHub</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tear-off divider + barcode section -->
+            <div class="border-t md:border-t-0 md:border-l border-dashed border-white/10 flex flex-row md:flex-col items-center justify-center p-6 md:w-44 gap-4 md:gap-6 bg-smoke/50 relative">
+              <!-- Notch circles -->
+              <div class="hidden md:block absolute -left-2.5 top-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="hidden md:block absolute -left-2.5 bottom-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute left-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute right-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+
+              <!-- CSS barcode -->
+              <div class="flex items-end gap-px h-12 md:h-16 opacity-30" aria-hidden="true">
+                <div class="w-0.5 bg-lime h-full"></div>
+                <div class="w-1 bg-lime h-3/4"></div>
+                <div class="w-0.5 bg-lime h-full"></div>
+                <div class="w-1.5 bg-lime h-5/6"></div>
+                <div class="w-0.5 bg-lime h-full"></div>
+                <div class="w-0.5 bg-lime h-2/3"></div>
+                <div class="w-1 bg-lime h-full"></div>
+                <div class="w-0.5 bg-lime h-4/5"></div>
+                <div class="w-1.5 bg-lime h-full"></div>
+                <div class="w-0.5 bg-lime h-3/4"></div>
+                <div class="w-1 bg-lime h-full"></div>
+                <div class="w-0.5 bg-lime h-5/6"></div>
+                <div class="w-0.5 bg-lime h-full"></div>
+                <div class="w-1 bg-lime h-2/3"></div>
+                <div class="w-0.5 bg-lime h-full"></div>
+                <div class="w-1.5 bg-lime h-4/5"></div>
+                <div class="w-0.5 bg-lime h-full"></div>
+              </div>
+              <div class="font-mono text-[9px] text-white/20 tracking-widest">RA-FOSS-001</div>
+            </div>
+          </div>
+
+          <!-- Expandable details -->
+          <div class="border-t border-dashed border-white/10">
+            <button @click="open = !open" class="w-full px-6 md:px-8 py-3 flex items-center justify-between text-white/40 hover:text-lime transition-colors font-mono text-xs" aria-expanded="false" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide session details' : '// reveal session details'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </button>
+            <div x-show="open" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="px-6 md:px-8 pb-6">
+              <div class="bg-midnight/50 border border-white/5 rounded-xl p-5">
+                <h4 class="font-display font-bold text-sm text-lime mb-3">Session Outline</h4>
+                <div class="grid md:grid-cols-2 gap-4 font-mono text-xs text-white/50">
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>Introduction to version control systems and why they matter</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>Setting up Git: <span class="text-electric">git init</span>, <span class="text-electric">git config</span>, first commit</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>The staging area, commit history, and <span class="text-electric">git log</span></span>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>Connecting to GitHub: SSH keys, remotes, push/pull</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>Branching basics and merging strategies</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-lime mt-0.5">></span>
+                      <span>Live hands-on: students made their first PR in class</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-2">
+                  <span class="bg-lime/10 text-lime text-[10px] font-mono px-2 py-1 rounded">hands-on</span>
+                  <span class="bg-electric/10 text-electric text-[10px] font-mono px-2 py-1 rounded">live-coding</span>
+                  <span class="bg-coral/10 text-coral text-[10px] font-mono px-2 py-1 rounded">beginner-friendly</span>
+                  <span class="bg-grape/10 text-grape text-[10px] font-mono px-2 py-1 rounded">in-person</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TICKET 2 — Online Beginners -->
+      <article class="ticket-hover" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.1s;">
+        <div class="bg-smoke border border-white/10 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-electric via-grape to-electric"></div>
+
+          <div class="flex flex-col md:flex-row">
+            <div class="flex-1 p-6 md:p-8">
+              <div class="flex items-start justify-between mb-5">
+                <div>
+                  <div class="font-mono text-[10px] text-white/30 tracking-widest mb-1">TICKET NO.</div>
+                  <div class="font-display font-extrabold text-2xl text-electric">WS-002</div>
+                </div>
+                <div class="relative">
+                  <span class="inline-block bg-electric/10 border border-electric/30 text-electric text-[10px] font-mono px-3 py-1 rounded-full uppercase tracking-wider">Completed</span>
+                  <div class="absolute -top-2 -right-2 text-electric/20 font-display font-extrabold text-3xl" style="animation: stamp 0.8s ease-out forwards; animation-delay: 0.7s; opacity: 0; transform: scale(3) rotate(-15deg);">
+                    DONE
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-xl md:text-2xl text-white mb-2">
+                Git & GitHub for Beginners
+              </h3>
+              <p class="font-mono text-white/40 text-xs mb-5">
+                Online session for GGIT Jabalpur covering the essentials of Git and collaborating on GitHub.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs">
+                <div>
+                  <span class="text-white/30 block">VENUE</span>
+                  <span class="text-electric">GGIT Jabalpur / Online</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">FORMAT</span>
+                  <span class="text-lime">Online Workshop</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">ORGANIZER</span>
+                  <span class="text-grape">FOSS United</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">LEVEL</span>
+                  <span class="text-coral">Beginner</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tear-off divider + barcode -->
+            <div class="border-t md:border-t-0 md:border-l border-dashed border-white/10 flex flex-row md:flex-col items-center justify-center p-6 md:w-44 gap-4 md:gap-6 bg-smoke/50 relative">
+              <div class="hidden md:block absolute -left-2.5 top-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="hidden md:block absolute -left-2.5 bottom-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute left-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute right-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+
+              <div class="flex items-end gap-px h-12 md:h-16 opacity-30" aria-hidden="true">
+                <div class="w-1 bg-electric h-full"></div>
+                <div class="w-0.5 bg-electric h-4/5"></div>
+                <div class="w-1.5 bg-electric h-full"></div>
+                <div class="w-0.5 bg-electric h-2/3"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+                <div class="w-1 bg-electric h-5/6"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+                <div class="w-1.5 bg-electric h-3/4"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+                <div class="w-1 bg-electric h-full"></div>
+                <div class="w-0.5 bg-electric h-4/5"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+                <div class="w-1 bg-electric h-2/3"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+                <div class="w-1.5 bg-electric h-5/6"></div>
+                <div class="w-0.5 bg-electric h-full"></div>
+              </div>
+              <div class="font-mono text-[9px] text-white/20 tracking-widest">RA-FOSS-002</div>
+            </div>
+          </div>
+
+          <!-- Expandable details -->
+          <div class="border-t border-dashed border-white/10">
+            <button @click="open = !open" class="w-full px-6 md:px-8 py-3 flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs" aria-expanded="false" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide session details' : '// reveal session details'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </button>
+            <div x-show="open" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="px-6 md:px-8 pb-6">
+              <div class="bg-midnight/50 border border-white/5 rounded-xl p-5">
+                <h4 class="font-display font-bold text-sm text-electric mb-3">Session Outline</h4>
+                <div class="grid md:grid-cols-2 gap-4 font-mono text-xs text-white/50">
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>What is Git? Distributed vs centralized version control</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>Installing Git and configuring your identity</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>Core commands: <span class="text-lime">add</span>, <span class="text-lime">commit</span>, <span class="text-lime">push</span>, <span class="text-lime">pull</span></span>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>Creating a GitHub account and your first repository</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>Forking, cloning, and making your first pull request</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-electric mt-0.5">></span>
+                      <span>Understanding README, .gitignore, and open source etiquette</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-2">
+                  <span class="bg-electric/10 text-electric text-[10px] font-mono px-2 py-1 rounded">beginner</span>
+                  <span class="bg-lime/10 text-lime text-[10px] font-mono px-2 py-1 rounded">interactive</span>
+                  <span class="bg-grape/10 text-grape text-[10px] font-mono px-2 py-1 rounded">online</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TICKET 3 — Online Intermediate -->
+      <article class="ticket-hover" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.2s;">
+        <div class="bg-smoke border border-white/10 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-coral via-lime to-coral"></div>
+
+          <div class="flex flex-col md:flex-row">
+            <div class="flex-1 p-6 md:p-8">
+              <div class="flex items-start justify-between mb-5">
+                <div>
+                  <div class="font-mono text-[10px] text-white/30 tracking-widest mb-1">TICKET NO.</div>
+                  <div class="font-display font-extrabold text-2xl text-coral">WS-003</div>
+                </div>
+                <div class="relative">
+                  <span class="inline-block bg-coral/10 border border-coral/30 text-coral text-[10px] font-mono px-3 py-1 rounded-full uppercase tracking-wider">Completed</span>
+                  <div class="absolute -top-2 -right-2 text-coral/20 font-display font-extrabold text-3xl" style="animation: stamp 0.8s ease-out forwards; animation-delay: 0.9s; opacity: 0; transform: scale(3) rotate(-15deg);">
+                    DONE
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-xl md:text-2xl text-white mb-2">
+                Git & GitHub Intermediate
+              </h3>
+              <p class="font-mono text-white/40 text-xs mb-5">
+                Online session for UIT Prayagraj diving deeper into branching strategies, merge conflicts, and collaboration patterns.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs">
+                <div>
+                  <span class="text-white/30 block">VENUE</span>
+                  <span class="text-electric">UIT Prayagraj / Online</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">FORMAT</span>
+                  <span class="text-lime">Online Workshop</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">ORGANIZER</span>
+                  <span class="text-grape">FOSS United</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">LEVEL</span>
+                  <span class="text-coral">Intermediate</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tear-off divider + barcode -->
+            <div class="border-t md:border-t-0 md:border-l border-dashed border-white/10 flex flex-row md:flex-col items-center justify-center p-6 md:w-44 gap-4 md:gap-6 bg-smoke/50 relative">
+              <div class="hidden md:block absolute -left-2.5 top-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="hidden md:block absolute -left-2.5 bottom-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute left-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute right-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+
+              <div class="flex items-end gap-px h-12 md:h-16 opacity-30" aria-hidden="true">
+                <div class="w-0.5 bg-coral h-full"></div>
+                <div class="w-1.5 bg-coral h-3/4"></div>
+                <div class="w-0.5 bg-coral h-full"></div>
+                <div class="w-1 bg-coral h-5/6"></div>
+                <div class="w-0.5 bg-coral h-full"></div>
+                <div class="w-0.5 bg-coral h-4/5"></div>
+                <div class="w-1 bg-coral h-full"></div>
+                <div class="w-1.5 bg-coral h-2/3"></div>
+                <div class="w-0.5 bg-coral h-full"></div>
+                <div class="w-0.5 bg-coral h-5/6"></div>
+                <div class="w-1 bg-coral h-full"></div>
+                <div class="w-0.5 bg-coral h-3/4"></div>
+                <div class="w-1.5 bg-coral h-full"></div>
+                <div class="w-0.5 bg-coral h-full"></div>
+                <div class="w-1 bg-coral h-4/5"></div>
+                <div class="w-0.5 bg-coral h-full"></div>
+              </div>
+              <div class="font-mono text-[9px] text-white/20 tracking-widest">RA-FOSS-003</div>
+            </div>
+          </div>
+
+          <!-- Expandable details -->
+          <div class="border-t border-dashed border-white/10">
+            <button @click="open = !open" class="w-full px-6 md:px-8 py-3 flex items-center justify-between text-white/40 hover:text-coral transition-colors font-mono text-xs" aria-expanded="false" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide session details' : '// reveal session details'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </button>
+            <div x-show="open" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="px-6 md:px-8 pb-6">
+              <div class="bg-midnight/50 border border-white/5 rounded-xl p-5">
+                <h4 class="font-display font-bold text-sm text-coral mb-3">Session Outline</h4>
+                <div class="grid md:grid-cols-2 gap-4 font-mono text-xs text-white/50">
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Branching strategies: feature branches, release branches</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Resolving merge conflicts like a pro</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Interactive rebase: <span class="text-lime">squashing</span>, <span class="text-lime">reordering</span>, editing commits</span>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Working with remotes: upstream, origin, fetch vs pull</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Code review workflows and PR best practices</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-coral mt-0.5">></span>
+                      <span>Git stash, cherry-pick, and <span class="text-lime">git bisect</span> for debugging</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-2">
+                  <span class="bg-coral/10 text-coral text-[10px] font-mono px-2 py-1 rounded">intermediate</span>
+                  <span class="bg-lime/10 text-lime text-[10px] font-mono px-2 py-1 rounded">merge-conflicts</span>
+                  <span class="bg-electric/10 text-electric text-[10px] font-mono px-2 py-1 rounded">rebase</span>
+                  <span class="bg-grape/10 text-grape text-[10px] font-mono px-2 py-1 rounded">online</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TICKET 4 — Online Advanced -->
+      <article class="ticket-hover" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.3s;">
+        <div class="bg-smoke border border-white/10 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-grape via-coral to-grape"></div>
+
+          <div class="flex flex-col md:flex-row">
+            <div class="flex-1 p-6 md:p-8">
+              <div class="flex items-start justify-between mb-5">
+                <div>
+                  <div class="font-mono text-[10px] text-white/30 tracking-widest mb-1">TICKET NO.</div>
+                  <div class="font-display font-extrabold text-2xl text-grape">WS-004</div>
+                </div>
+                <div class="relative">
+                  <span class="inline-block bg-grape/10 border border-grape/30 text-grape text-[10px] font-mono px-3 py-1 rounded-full uppercase tracking-wider">Completed</span>
+                  <div class="absolute -top-2 -right-2 text-grape/20 font-display font-extrabold text-3xl" style="animation: stamp 0.8s ease-out forwards; animation-delay: 1.1s; opacity: 0; transform: scale(3) rotate(-15deg);">
+                    DONE
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-xl md:text-2xl text-white mb-2">
+                Git & GitHub Advanced Workflows
+              </h3>
+              <p class="font-mono text-white/40 text-xs mb-5">
+                Online deep-dive into CI/CD pipelines, Git hooks, monorepo patterns, and open source maintainer workflows.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs">
+                <div>
+                  <span class="text-white/30 block">VENUE</span>
+                  <span class="text-electric">Online / Virtual</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">FORMAT</span>
+                  <span class="text-lime">Online Workshop</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">ORGANIZER</span>
+                  <span class="text-grape">FOSS United</span>
+                </div>
+                <div>
+                  <span class="text-white/30 block">LEVEL</span>
+                  <span class="text-coral">Advanced</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tear-off divider + barcode -->
+            <div class="border-t md:border-t-0 md:border-l border-dashed border-white/10 flex flex-row md:flex-col items-center justify-center p-6 md:w-44 gap-4 md:gap-6 bg-smoke/50 relative">
+              <div class="hidden md:block absolute -left-2.5 top-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="hidden md:block absolute -left-2.5 bottom-6 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute left-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+              <div class="md:hidden absolute right-6 -top-2.5 w-5 h-5 rounded-full bg-midnight"></div>
+
+              <div class="flex items-end gap-px h-12 md:h-16 opacity-30" aria-hidden="true">
+                <div class="w-1 bg-grape h-full"></div>
+                <div class="w-0.5 bg-grape h-5/6"></div>
+                <div class="w-0.5 bg-grape h-full"></div>
+                <div class="w-1.5 bg-grape h-3/4"></div>
+                <div class="w-1 bg-grape h-full"></div>
+                <div class="w-0.5 bg-grape h-2/3"></div>
+                <div class="w-0.5 bg-grape h-full"></div>
+                <div class="w-1 bg-grape h-4/5"></div>
+                <div class="w-1.5 bg-grape h-full"></div>
+                <div class="w-0.5 bg-grape h-full"></div>
+                <div class="w-1 bg-grape h-5/6"></div>
+                <div class="w-0.5 bg-grape h-full"></div>
+                <div class="w-0.5 bg-grape h-3/4"></div>
+                <div class="w-1.5 bg-grape h-full"></div>
+                <div class="w-0.5 bg-grape h-full"></div>
+                <div class="w-1 bg-grape h-2/3"></div>
+              </div>
+              <div class="font-mono text-[9px] text-white/20 tracking-widest">RA-FOSS-004</div>
+            </div>
+          </div>
+
+          <!-- Expandable details -->
+          <div class="border-t border-dashed border-white/10">
+            <button @click="open = !open" class="w-full px-6 md:px-8 py-3 flex items-center justify-between text-white/40 hover:text-grape transition-colors font-mono text-xs" aria-expanded="false" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide session details' : '// reveal session details'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </button>
+            <div x-show="open" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="px-6 md:px-8 pb-6">
+              <div class="bg-midnight/50 border border-white/5 rounded-xl p-5">
+                <h4 class="font-display font-bold text-sm text-grape mb-3">Session Outline</h4>
+                <div class="grid md:grid-cols-2 gap-4 font-mono text-xs text-white/50">
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>GitHub Actions: building CI/CD pipelines from scratch</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>Git hooks: <span class="text-lime">pre-commit</span>, <span class="text-lime">pre-push</span>, automating code quality</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>Monorepo management and submodule strategies</span>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>Open source maintainer workflows: issue triage, labeling, releases</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>Advanced rebasing, <span class="text-lime">git reflog</span>, recovering lost commits</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-grape mt-0.5">></span>
+                      <span>Signing commits with GPG and branch protection rules</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-2">
+                  <span class="bg-grape/10 text-grape text-[10px] font-mono px-2 py-1 rounded">advanced</span>
+                  <span class="bg-lime/10 text-lime text-[10px] font-mono px-2 py-1 rounded">CI/CD</span>
+                  <span class="bg-coral/10 text-coral text-[10px] font-mono px-2 py-1 rounded">git-hooks</span>
+                  <span class="bg-electric/10 text-electric text-[10px] font-mono px-2 py-1 rounded">maintainer</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKSHOP JOURNEY TIMELINE ============ -->
+<section class="py-20 px-6 border-y border-white/5 bg-smoke/20">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-14">
+      <span class="font-mono text-electric text-sm tracking-widest">PROGRESSION //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 text-white">
+        The <span class="font-hand text-lime text-2xl md:text-3xl inline-block rotate-[2deg]">learning path</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-md mx-auto">
+        each workshop built on the last, taking attendees from zero to advanced.
+      </p>
+    </div>
+
+    <div class="relative">
+      <!-- Vertical line -->
+      <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-lime via-electric via-coral to-grape" aria-hidden="true"></div>
+
+      <!-- Step 1 -->
+      <div class="relative flex items-start mb-12 md:mb-16" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out;">
+        <div class="absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-midnight border-2 border-lime flex items-center justify-center z-10">
+          <span class="font-display font-bold text-xs text-lime">01</span>
+        </div>
+        <div class="ml-16 md:ml-0 md:w-1/2 md:pr-12 md:text-right">
+          <div class="font-mono text-[10px] text-white/30 mb-1">IN-PERSON</div>
+          <h3 class="font-display font-bold text-lg text-lime">IIT Bhilai</h3>
+          <p class="font-mono text-xs text-white/40 mt-1">Started it all. Walked into a hall full of students, talked about why git matters, and watched them push their first commit live.</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="relative flex items-start mb-12 md:mb-16" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out 0.1s;">
+        <div class="absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-midnight border-2 border-electric flex items-center justify-center z-10">
+          <span class="font-display font-bold text-xs text-electric">02</span>
+        </div>
+        <div class="ml-16 md:ml-auto md:w-1/2 md:pl-12">
+          <div class="font-mono text-[10px] text-white/30 mb-1">ONLINE</div>
+          <h3 class="font-display font-bold text-lg text-electric">Beginners</h3>
+          <p class="font-mono text-xs text-white/40 mt-1">Took the format online. Covered the absolute basics for people who had never opened a terminal. Git init to git push in 90 minutes.</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="relative flex items-start mb-12 md:mb-16" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out 0.2s;">
+        <div class="absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-midnight border-2 border-coral flex items-center justify-center z-10">
+          <span class="font-display font-bold text-xs text-coral">03</span>
+        </div>
+        <div class="ml-16 md:ml-0 md:w-1/2 md:pr-12 md:text-right">
+          <div class="font-mono text-[10px] text-white/30 mb-1">ONLINE</div>
+          <h3 class="font-display font-bold text-lg text-coral">Intermediate</h3>
+          <p class="font-mono text-xs text-white/40 mt-1">Leveled up. Merge conflicts, rebasing, stashing, cherry-picking. The stuff that makes devs cry until someone explains it properly.</p>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="relative flex items-start" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out 0.3s;">
+        <div class="absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-midnight border-2 border-grape flex items-center justify-center z-10">
+          <span class="font-display font-bold text-xs text-grape">04</span>
+        </div>
+        <div class="ml-16 md:ml-auto md:w-1/2 md:pl-12">
+          <div class="font-mono text-[10px] text-white/30 mb-1">ONLINE</div>
+          <h3 class="font-display font-bold text-lg text-grape">Advanced</h3>
+          <p class="font-mono text-xs text-white/40 mt-1">The final form. CI/CD with GitHub Actions, Git hooks, monorepos, GPG signing, and maintainer-grade workflows for open source projects.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA — INVITE ME ============ -->
+<section class="py-28 px-6">
+  <div class="max-w-3xl mx-auto text-center">
+    <div class="bg-smoke border border-white/5 rounded-3xl p-8 md:p-14 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-lime/5 via-transparent to-grape/5 pointer-events-none"></div>
+
+      <!-- Decorative corner elements -->
+      <div class="absolute top-4 left-4 font-mono text-[10px] text-white/10">+</div>
+      <div class="absolute top-4 right-4 font-mono text-[10px] text-white/10">+</div>
+      <div class="absolute bottom-4 left-4 font-mono text-[10px] text-white/10">+</div>
+      <div class="absolute bottom-4 right-4 font-mono text-[10px] text-white/10">+</div>
+
+      <div class="relative z-10">
+        <div class="inline-block bg-lime/10 border border-lime/20 rounded-full px-4 py-1 font-mono text-[10px] text-lime tracking-widest mb-6">
+          NOW BOOKING
+        </div>
+
+        <h2 class="font-display font-extrabold text-3xl md:text-5xl text-white mb-4">
+          Want me at <span class="font-hand text-lime text-2xl md:text-4xl inline-block rotate-[-2deg]">your event?</span>
+        </h2>
+
+        <p class="font-mono text-white/40 text-sm max-w-lg mx-auto mb-8 leading-relaxed">
+          I conduct workshops on Git, GitHub, open source contribution, and the Frappe ecosystem.
+          In-person or online, beginner to advanced. Let's make version control fun.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="mailto:12agrawalrahul@gmail.com?subject=Workshop%20Inquiry" class="group bg-lime text-midnight font-display font-bold text-sm px-8 py-3.5 rounded-full hover:bg-electric transition-colors duration-300 inline-flex items-center gap-2">
+            <span>Request a Workshop</span>
+            <span class="group-hover:translate-x-1 transition-transform">-></span>
+          </a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/40 hover:text-electric transition-colors border border-white/10 px-6 py-3 rounded-full hover:border-electric/30">
+            connect on linkedin
+          </a>
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[10px] text-white/20">
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-lime"></span> Git & GitHub</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-electric"></span> Open Source</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-coral"></span> Frappe Framework</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-grape"></span> Beginner to Advanced</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="py-20 px-6 border-t border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <h3 class="font-display font-extrabold text-2xl text-lime mb-4">~/rahul.dev</h3>
+        <p class="font-mono text-xs text-white/40 leading-relaxed">Built with Tailwind CSS, Alpine.js, and an unreasonable amount of attention to detail. Powered by caffeine and mountain air.</p>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Pages</h4>
+        <div class="flex flex-col gap-2">
+          <a href="workshops.html" class="font-mono text-xs text-lime transition-colors">-> workshops</a>
+          <a href="projects.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">-> projects</a>
+          <a href="community.html" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">-> community</a>
+          <a href="meta.html" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">-> meta</a>
+          <a href="travel.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">-> travel</a>
+          <a href="videos.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">-> videos</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Connect</h4>
+        <div class="flex flex-col gap-2">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">-> github</a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">-> linkedin</a>
+          <a href="https://rl0007.com" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">-> website</a>
+          <a href="mailto:12agrawalrahul@gmail.com" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">-> email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-white/20">
+        &copy; 2026 Rahul Agrawal &middot; built from Jagdalpur with ♥
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[10px] text-white/20">v5.0</span>
+        <span class="font-mono text-[10px] text-white/10">|</span>
+        <button class="font-mono text-[10px] text-white/20 hover:text-lime transition-colors" @click="window.scrollTo({top:0,behavior:'smooth'})">^ back to top</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ALPINE.JS COMPONENTS ============ -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('workshopPage', () => ({
+    mobileNav: false,
+    scrollProgress: 0,
+    updateScroll() {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      this.scrollProgress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    }
+  }));
+});
+</script>
+
+</body>
+</html>

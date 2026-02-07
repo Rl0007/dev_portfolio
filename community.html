@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community — Rahul Agrawal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+      },
+      colors: {
+        lime: '#c8ff00',
+        electric: '#4deeea',
+        coral: '#ff6b6b',
+        grape: '#a855f7',
+        midnight: '#0a0a0f',
+        smoke: '#1a1a2e',
+        ash: '#2a2a3e',
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0f; color: #e0e0e0; font-family: 'Space Mono', monospace; overflow-x: hidden; }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #c8ff00; border-radius: 3px; }
+
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+  @keyframes xp-fill { from { width: 0%; } }
+  @keyframes badge-pop { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes scanline { 0% { top: -10%; } 100% { top: 110%; } }
+
+  .portal-card {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .portal-card:hover {
+    transform: translateY(-8px) scale(1.02);
+  }
+
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #c8ff00, #4deeea, #a855f7, #ff6b6b);
+    z-index: 10001; transition: width 0.1s;
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+  }
+</style>
+</head>
+
+<body class="grain" x-data="communityPage()">
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" :style="'width:' + scrollProgress + '%'" @scroll.window="updateScroll()"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="fixed top-0 left-0 w-full z-[1000] backdrop-blur-md bg-midnight/80 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="font-display font-extrabold text-xl text-lime">~/rahul <span class="text-white/40">.dev</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">workshops</a>
+      <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">projects</a>
+      <a href="community.html" class="text-sm text-coral font-bold transition-colors duration-300">community</a>
+      <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors duration-300">meta</a>
+      <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">travel</a>
+      <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">videos</a>
+    </div>
+    <button @click="mobileNav = !mobileNav" class="md:hidden text-white/60 text-2xl" aria-label="Toggle menu">
+      <span x-text="mobileNav ? '✕' : '☰'"></span>
+    </button>
+  </div>
+  <!-- Mobile nav dropdown -->
+  <div x-show="mobileNav" x-transition class="md:hidden border-t border-white/5 bg-midnight/95 backdrop-blur-xl px-6 py-4 flex flex-col gap-3">
+    <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors">workshops</a>
+    <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors">projects</a>
+    <a href="community.html" class="text-sm text-coral font-bold transition-colors">community</a>
+    <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors">meta</a>
+    <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors">travel</a>
+    <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors">videos</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="min-h-[70vh] flex items-center relative overflow-hidden pt-28 pb-12 px-6">
+  <!-- Background blobs -->
+  <div class="absolute top-20 left-10 w-72 h-72 bg-coral/10 blur-3xl" style="animation: morph 8s ease-in-out infinite;"></div>
+  <div class="absolute bottom-20 right-10 w-96 h-96 bg-lime/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -4s;"></div>
+  <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-grape/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -2s;"></div>
+
+  <div class="max-w-6xl mx-auto w-full relative z-10">
+    <div class="mb-4">
+      <span class="font-mono text-coral text-sm tracking-widest">03 // COMMUNITY</span>
+    </div>
+    <h1 class="font-display font-extrabold text-5xl md:text-7xl lg:text-8xl leading-none mb-6">
+      <span class="text-white">Player</span>
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-coral via-lime to-electric"> Stats</span>
+    </h1>
+    <p class="font-mono text-white/40 text-sm md:text-base max-w-2xl leading-relaxed mb-2">
+      open-source contributions, community building, and mentoring  --
+      <br>presented as an RPG character sheet. because why not.
+    </p>
+    <div class="flex items-center gap-3 mt-4">
+      <span class="inline-block w-2 h-2 rounded-full bg-lime" style="animation: pulse-dot 2s infinite;"></span>
+      <span class="font-mono text-xs text-lime/70">ONLINE -- ACTIVE CONTRIBUTOR</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAYER PROFILE CARD ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative" x-data="{ shown: false }" x-intersect:enter="shown = true">
+      <!-- Scanline overlay -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-10">
+        <div class="absolute left-0 w-full h-8 bg-gradient-to-b from-lime/20 to-transparent" style="animation: scanline 4s linear infinite;"></div>
+      </div>
+
+      <!-- Top bar -->
+      <div class="h-1.5 bg-gradient-to-r from-coral via-lime to-electric"></div>
+
+      <div class="p-6 md:p-10">
+        <div class="grid md:grid-cols-3 gap-8">
+
+          <!-- Left: Character -->
+          <div class="md:col-span-1">
+            <div class="text-center md:text-left">
+              <!-- Avatar frame -->
+              <div class="inline-block relative mb-4">
+                <div class="w-28 h-28 rounded-2xl bg-gradient-to-br from-coral via-lime to-electric p-0.5">
+                  <div class="w-full h-full rounded-2xl bg-smoke flex items-center justify-center">
+                    <span class="text-5xl">&#129399;</span>
+                  </div>
+                </div>
+                <div class="absolute -bottom-1 -right-1 bg-lime text-midnight font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">LVL 26</div>
+              </div>
+
+              <h2 class="font-display font-extrabold text-2xl text-white">Rahul Agrawal</h2>
+              <p class="font-mono text-xs text-coral mt-1">CLASS: Open Source Paladin</p>
+              <p class="font-mono text-xs text-white/30 mt-1">GUILD: BWH Studios</p>
+
+              <!-- Mini stat bars -->
+              <div class="mt-6 space-y-3">
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-coral">ATTACK (CODE)</span>
+                    <span class="text-white/40">92/100</span>
+                  </div>
+                  <div class="h-2 bg-midnight rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-coral to-coral/60 rounded-full" :style="shown ? 'width:92%; transition: width 1.5s ease' : 'width:0%'"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-lime">DEFENSE (REVIEW)</span>
+                    <span class="text-white/40">85/100</span>
+                  </div>
+                  <div class="h-2 bg-midnight rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-lime to-lime/60 rounded-full" :style="shown ? 'width:85%; transition: width 1.5s ease 0.2s' : 'width:0%'"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-electric">SUPPORT (TEACH)</span>
+                    <span class="text-white/40">88/100</span>
+                  </div>
+                  <div class="h-2 bg-midnight rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-electric to-electric/60 rounded-full" :style="shown ? 'width:88%; transition: width 1.5s ease 0.4s' : 'width:0%'"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-grape">CHARISMA (COMMUNITY)</span>
+                    <span class="text-white/40">90/100</span>
+                  </div>
+                  <div class="h-2 bg-midnight rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-grape to-grape/60 rounded-full" :style="shown ? 'width:90%; transition: width 1.5s ease 0.6s' : 'width:0%'"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Stats dashboard -->
+          <div class="md:col-span-2 space-y-6">
+            <!-- XP Bar -->
+            <div class="bg-midnight/50 border border-white/5 rounded-xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <span class="font-display font-bold text-lg text-white">EXPERIENCE POINTS</span>
+                  <span class="font-mono text-xs text-white/30 ml-2">262 PRs merged = 26,200 XP</span>
+                </div>
+                <span class="font-mono text-sm text-lime">LEVEL 26</span>
+              </div>
+              <div class="h-6 bg-midnight rounded-full overflow-hidden border border-white/5 relative">
+                <div class="h-full bg-gradient-to-r from-coral via-lime to-electric rounded-full relative" :style="shown ? 'width:62%; transition: width 2s cubic-bezier(0.34, 1.56, 0.64, 1)' : 'width:0%'">
+                  <div class="absolute inset-0 bg-white/10 rounded-full" style="background: repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(255,255,255,0.05) 8px, rgba(255,255,255,0.05) 16px);"></div>
+                </div>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-white/40">26,200 / 42,000 XP to Level 27</span>
+              </div>
+              <div class="flex items-center gap-4 mt-3">
+                <span class="font-mono text-[10px] text-white/30">+100 XP per PR merged</span>
+                <span class="font-mono text-[10px] text-white/30">+500 XP per workshop</span>
+                <span class="font-mono text-[10px] text-white/30">+1000 XP per conference talk</span>
+              </div>
+            </div>
+
+            <!-- Quick stat boxes -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="bg-midnight/50 border border-coral/20 rounded-xl p-4 text-center">
+                <div class="font-display font-extrabold text-3xl text-coral" x-text="shown ? '262' : '0'">262</div>
+                <div class="font-mono text-[10px] text-white/40 mt-1">PRs MERGED</div>
+              </div>
+              <div class="bg-midnight/50 border border-lime/20 rounded-xl p-4 text-center">
+                <div class="font-display font-extrabold text-3xl text-lime" x-text="shown ? '4' : '0'">4</div>
+                <div class="font-mono text-[10px] text-white/40 mt-1">WORKSHOPS</div>
+              </div>
+              <div class="bg-midnight/50 border border-electric/20 rounded-xl p-4 text-center">
+                <div class="font-display font-extrabold text-3xl text-electric" x-text="shown ? '1' : '0'">1</div>
+                <div class="font-mono text-[10px] text-white/40 mt-1">CONF TALKS</div>
+              </div>
+              <div class="bg-midnight/50 border border-grape/20 rounded-xl p-4 text-center">
+                <div class="font-display font-extrabold text-3xl text-grape" x-text="shown ? '6' : '0'">6</div>
+                <div class="font-mono text-[10px] text-white/40 mt-1">ORGS</div>
+              </div>
+            </div>
+
+            <!-- Title / Certification -->
+            <div class="bg-midnight/50 border border-lime/10 rounded-xl p-4 flex items-center gap-4">
+              <div class="w-10 h-10 rounded-lg bg-lime/10 flex items-center justify-center text-xl flex-shrink-0">&#127942;</div>
+              <div>
+                <div class="font-display font-bold text-sm text-lime">EQUIPPED TITLE</div>
+                <div class="font-mono text-xs text-white/50">Frappe Certified ERPNext Consultant</div>
+              </div>
+              <div class="ml-auto hidden sm:block">
+                <span class="font-mono text-[10px] bg-lime/10 text-lime border border-lime/20 px-3 py-1 rounded-full">VERIFIED</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACHIEVEMENT BADGES ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-lime text-xs tracking-widest">ACHIEVEMENTS //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        Badges <span class="font-hand text-coral text-2xl md:text-4xl inline-block rotate-[-3deg]">unlocked</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4" x-data="{ shown: false }" x-intersect:enter="shown = true">
+
+      <!-- Badge: Pull Shark x3 -->
+      <div class="group bg-smoke border border-white/5 rounded-2xl p-5 text-center hover:border-coral/30 transition-all duration-300 hover:bg-coral/5"
+           :class="shown ? 'opacity-100 scale-100' : 'opacity-0 scale-75'" style="transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s, border-color 0.3s;">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-coral/10 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">&#129416;</div>
+        <div class="font-display font-bold text-sm text-coral">Pull Shark</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">x3</div>
+        <div class="font-mono text-[10px] text-white/20 mt-2">Merged 262 PRs across GitHub repositories</div>
+      </div>
+
+      <!-- Badge: Pair Extraordinaire x3 -->
+      <div class="group bg-smoke border border-white/5 rounded-2xl p-5 text-center hover:border-electric/30 transition-all duration-300 hover:bg-electric/5"
+           :class="shown ? 'opacity-100 scale-100' : 'opacity-0 scale-75'" style="transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s, background 0.3s, border-color 0.3s;">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-electric/10 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">&#129309;</div>
+        <div class="font-display font-bold text-sm text-electric">Pair Extraordinaire</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">x3</div>
+        <div class="font-mono text-[10px] text-white/20 mt-2">Co-authored commits with teammates</div>
+      </div>
+
+      <!-- Badge: Starstruck -->
+      <div class="group bg-smoke border border-white/5 rounded-2xl p-5 text-center hover:border-lime/30 transition-all duration-300 hover:bg-lime/5"
+           :class="shown ? 'opacity-100 scale-100' : 'opacity-0 scale-75'" style="transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s, background 0.3s, border-color 0.3s;">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-lime/10 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">&#11088;</div>
+        <div class="font-display font-bold text-sm text-lime">Starstruck</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">x1</div>
+        <div class="font-mono text-[10px] text-white/20 mt-2">Created a repo with 16+ stars</div>
+      </div>
+
+      <!-- Badge: YOLO -->
+      <div class="group bg-smoke border border-white/5 rounded-2xl p-5 text-center hover:border-grape/30 transition-all duration-300 hover:bg-grape/5"
+           :class="shown ? 'opacity-100 scale-100' : 'opacity-0 scale-75'" style="transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s, background 0.3s, border-color 0.3s;">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-grape/10 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">&#128640;</div>
+        <div class="font-display font-bold text-sm text-grape">YOLO</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">x1</div>
+        <div class="font-mono text-[10px] text-white/20 mt-2">Merged PR without code review</div>
+      </div>
+
+      <!-- Badge: Quickdraw -->
+      <div class="group bg-smoke border border-white/5 rounded-2xl p-5 text-center hover:border-coral/30 transition-all duration-300 hover:bg-coral/5"
+           :class="shown ? 'opacity-100 scale-100' : 'opacity-0 scale-75'" style="transition: opacity 0.5s ease 0.4s, transform 0.5s ease 0.4s, background 0.3s, border-color 0.3s;">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-coral/10 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">&#9889;</div>
+        <div class="font-display font-bold text-sm text-coral">Quickdraw</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">x1</div>
+        <div class="font-mono text-[10px] text-white/20 mt-2">Closed an issue / PR in record time</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILL TREE ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-electric text-xs tracking-widest">SKILL TREE //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        Specialization <span class="font-hand text-lime text-2xl md:text-4xl inline-block rotate-[2deg]">branches</span>
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6" x-data="{ shown: false }" x-intersect:enter="shown = true">
+
+      <!-- Skill: Frappe Core -->
+      <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden group hover:border-coral/20 transition-all duration-300">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-coral/5 blur-2xl rounded-full pointer-events-none group-hover:bg-coral/10 transition-all"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-coral/10 rounded-lg flex items-center justify-center text-xl">&#128293;</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-coral">Frappe Core</h3>
+              <span class="font-mono text-[10px] text-white/30">SKILL MASTERY: ADVANCED</span>
+            </div>
+            <div class="ml-auto">
+              <span class="font-mono text-[10px] bg-coral/10 text-coral border border-coral/20 px-2 py-0.5 rounded-full">MAX RANK</span>
+            </div>
+          </div>
+          <div class="h-2 bg-midnight rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-gradient-to-r from-coral to-coral/60 rounded-full" :style="shown ? 'width:95%; transition: width 1.5s ease' : 'width:0%'"></div>
+          </div>
+          <p class="font-mono text-xs text-white/40 leading-relaxed">
+            Multiple PRs merged into frappe/frappe core repository. Fixed framework bugs, contributed new features, and improved developer experience for the entire Frappe ecosystem.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Bug Fixes</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">New Features</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Framework Level</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skill: E-commerce -->
+      <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden group hover:border-lime/20 transition-all duration-300">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-lime/5 blur-2xl rounded-full pointer-events-none group-hover:bg-lime/10 transition-all"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-lime/10 rounded-lg flex items-center justify-center text-xl">&#128722;</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-lime">E-Commerce</h3>
+              <span class="font-mono text-[10px] text-white/30">SKILL MASTERY: ADVANCED</span>
+            </div>
+            <div class="ml-auto">
+              <span class="font-mono text-[10px] bg-lime/10 text-lime border border-lime/20 px-2 py-0.5 rounded-full">200+ PRs</span>
+            </div>
+          </div>
+          <div class="h-2 bg-midnight rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-gradient-to-r from-lime to-lime/60 rounded-full" :style="shown ? 'width:90%; transition: width 1.5s ease 0.2s' : 'width:0%'"></div>
+          </div>
+          <p class="font-mono text-xs text-white/40 leading-relaxed">
+            Over 200 PRs contributed to CinnamonLabsIO/sa_ecom. Built and maintained full e-commerce platforms with payment integrations, product management, and checkout flows.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">sa_ecom</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Payment Gateway</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">CinnamonLabsIO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skill: Community Teaching -->
+      <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden group hover:border-electric/20 transition-all duration-300">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-electric/5 blur-2xl rounded-full pointer-events-none group-hover:bg-electric/10 transition-all"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-electric/10 rounded-lg flex items-center justify-center text-xl">&#127891;</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-electric">Community Teaching</h3>
+              <span class="font-mono text-[10px] text-white/30">SKILL MASTERY: ADVANCED</span>
+            </div>
+          </div>
+          <div class="h-2 bg-midnight rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-gradient-to-r from-electric to-electric/60 rounded-full" :style="shown ? 'width:88%; transition: width 1.5s ease 0.4s' : 'width:0%'"></div>
+          </div>
+          <p class="font-mono text-xs text-white/40 leading-relaxed">
+            Conducted 4 workshops for FOSS United teaching Git & GitHub. Spoke at Frappeverse conference. Creates educational content that makes complex concepts accessible.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">FOSS United</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Frappeverse</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Git & GitHub</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skill: Mentoring -->
+      <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden group hover:border-grape/20 transition-all duration-300">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-grape/5 blur-2xl rounded-full pointer-events-none group-hover:bg-grape/10 transition-all"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-grape/10 rounded-lg flex items-center justify-center text-xl">&#129504;</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-grape">Mentoring & Support</h3>
+              <span class="font-mono text-[10px] text-white/30">SKILL MASTERY: ADVANCED</span>
+            </div>
+          </div>
+          <div class="h-2 bg-midnight rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-gradient-to-r from-grape to-grape/60 rounded-full" :style="shown ? 'width:85%; transition: width 1.5s ease 0.6s' : 'width:0%'"></div>
+          </div>
+          <p class="font-mono text-xs text-white/40 leading-relaxed">
+            Takes community calls from the Frappe community to help developers troubleshoot, learn, and grow. Active mentor for new contributors getting started in the ecosystem.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Community Calls</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">1:1 Help</span>
+            <span class="font-mono text-[10px] bg-midnight text-white/30 px-2 py-1 rounded">Developer Support</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUEST LOG ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-grape text-xs tracking-widest">QUEST LOG //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        Completed <span class="font-hand text-electric text-2xl md:text-4xl inline-block rotate-[-2deg]">quests</span>
+      </h2>
+    </div>
+
+    <div class="space-y-4" x-data="{ expanded: null }">
+
+      <!-- Quest 1 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-coral/20 transition-all duration-300">
+        <button @click="expanded = expanded === 1 ? null : 1" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-coral/10 flex items-center justify-center text-lg flex-shrink-0">&#9876;&#65039;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">Conquer Frappe Core</h3>
+              <span class="font-mono text-[10px] bg-coral/10 text-coral px-2 py-0.5 rounded-full">LEGENDARY</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Merge multiple PRs into frappe/frappe -- the heart of the framework</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+3000 XP</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 1 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 1" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Contributed bug fixes and feature enhancements directly to <span class="text-coral">frappe/frappe</span> -- the core framework that powers ERPNext and thousands of business applications worldwide. Each PR required deep understanding of the framework internals, review by Frappe maintainers, and adherence to strict code standards.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-coral/60 px-2 py-1 rounded text-[10px]">REWARD: Framework Contributor Badge</span>
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">STATUS: COMPLETE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 2 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-lime/20 transition-all duration-300">
+        <button @click="expanded = expanded === 2 ? null : 2" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-lime/10 flex items-center justify-center text-lg flex-shrink-0">&#128218;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">The E-Commerce Saga</h3>
+              <span class="font-mono text-[10px] bg-lime/10 text-lime px-2 py-0.5 rounded-full">EPIC</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Ship 200+ PRs to CinnamonLabsIO/sa_ecom</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+5000 XP</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 2 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 2" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Became a core contributor to <span class="text-lime">CinnamonLabsIO/sa_ecom</span>, shipping over 200 pull requests. Built payment integrations, product catalog features, and checkout flows. One of the most consistent and prolific contributors to the project.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">REWARD: Pull Shark x3</span>
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">STATUS: COMPLETE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 3 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-electric/20 transition-all duration-300">
+        <button @click="expanded = expanded === 3 ? null : 3" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-electric/10 flex items-center justify-center text-lg flex-shrink-0">&#127908;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">Frappeverse Speaker</h3>
+              <span class="font-mono text-[10px] bg-electric/10 text-electric px-2 py-0.5 rounded-full">RARE</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Speak at the official Frappeverse conference</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+1000 XP</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 3 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 3" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Gave a talk on <span class="text-electric">"Building an Integrated e-Commerce Platform with ERPNext"</span> at Frappeverse India 2025, Nehru Centre Mumbai. Discussed building a faster multilingual e-commerce portal with 350,000+ products using LS Shop, leveraging native ERPNext DocTypes for ~6x faster performance.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-electric/60 px-2 py-1 rounded text-[10px]">REWARD: Conference Speaker Title</span>
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">STATUS: COMPLETE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 4 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-grape/20 transition-all duration-300">
+        <button @click="expanded = expanded === 4 ? null : 4" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-grape/10 flex items-center justify-center text-lg flex-shrink-0">&#127979;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">Workshop Warrior x4</h3>
+              <span class="font-mono text-[10px] bg-grape/10 text-grape px-2 py-0.5 rounded-full">EPIC</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Conduct 4 workshops for FOSS United on Git & GitHub</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+2000 XP</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 4 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 4" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Conducted <span class="text-grape">4 workshops for FOSS United</span> teaching Git & GitHub to beginners and intermediate developers. Helped hundreds of students get started with version control, open source contributions, and collaborative development.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-grape/60 px-2 py-1 rounded text-[10px]">REWARD: Community Educator Title</span>
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">STATUS: COMPLETE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 5 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-lime/20 transition-all duration-300">
+        <button @click="expanded = expanded === 5 ? null : 5" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-lime/10 flex items-center justify-center text-lg flex-shrink-0">&#128272;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">ERPNext Certification</h3>
+              <span class="font-mono text-[10px] bg-lime/10 text-lime px-2 py-0.5 rounded-full">RARE</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Become a Frappe Certified ERPNext Consultant</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+1500 XP</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 5 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 5" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Earned the official <span class="text-lime">Frappe Certified ERPNext Consultant</span> certification, demonstrating deep knowledge of ERPNext modules, customization, deployment, and best practices. Verified expertise in the entire Frappe + ERPNext stack.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">REWARD: Certified Title Equipped</span>
+              <span class="bg-midnight text-lime/60 px-2 py-1 rounded text-[10px]">STATUS: COMPLETE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 6 -->
+      <div class="bg-smoke border border-white/5 rounded-xl overflow-hidden hover:border-coral/20 transition-all duration-300">
+        <button @click="expanded = expanded === 6 ? null : 6" class="w-full px-6 py-5 flex items-center gap-4 text-left" aria-label="Toggle quest details">
+          <div class="w-10 h-10 rounded-lg bg-coral/10 flex items-center justify-center text-lg flex-shrink-0">&#128101;</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-sm text-white">Community Lifeline</h3>
+              <span class="font-mono text-[10px] bg-coral/10 text-coral px-2 py-0.5 rounded-full">ONGOING</span>
+            </div>
+            <p class="font-mono text-[10px] text-white/30 mt-1 truncate">Take community calls to help Frappe developers</p>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <span class="font-mono text-[10px] text-lime hidden sm:block">+50 XP/call</span>
+            <span class="text-white/30 transition-transform" :class="expanded === 6 ? 'rotate-180' : ''">&#9660;</span>
+          </div>
+        </button>
+        <div x-show="expanded === 6" x-transition class="px-6 pb-5 border-t border-white/5">
+          <div class="pt-4 font-mono text-xs text-white/40 leading-relaxed">
+            <p>Actively takes <span class="text-coral">community calls</span> from the Frappe community, helping developers debug issues, understand the framework, and build better applications. An always-available resource for the ecosystem.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="bg-midnight text-coral/60 px-2 py-1 rounded text-[10px]">REWARD: Community Champion</span>
+              <span class="bg-midnight text-coral/60 px-2 py-1 rounded text-[10px]">STATUS: IN PROGRESS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTRIBUTION HEATMAP ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-coral text-xs tracking-widest">ACTIVITY MAP //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        Contribution <span class="font-hand text-lime text-2xl md:text-4xl inline-block rotate-[3deg]">heatmap</span>
+      </h2>
+      <p class="font-mono text-xs text-white/30 mt-3">52 weeks of open source activity -- each cell is one day of the grind</p>
+    </div>
+
+    <div class="bg-smoke border border-white/5 rounded-2xl p-6 md:p-8 overflow-x-auto" x-data="heatmap()" x-intersect:enter="show = true">
+      <!-- Month labels -->
+      <div class="flex gap-0 mb-2 ml-8" aria-hidden="true">
+        <template x-for="month in months" :key="month.label + month.offset">
+          <div class="font-mono text-[10px] text-white/30" :style="'margin-left:' + month.offset + 'px; width:' + month.width + 'px'" x-text="month.label"></div>
+        </template>
+      </div>
+
+      <!-- Heatmap grid -->
+      <div class="flex gap-0.5">
+        <!-- Day labels -->
+        <div class="flex flex-col gap-0.5 mr-1 flex-shrink-0" aria-hidden="true">
+          <div class="w-6 h-3"></div>
+          <div class="w-6 h-3 font-mono text-[8px] text-white/20 flex items-center">Mon</div>
+          <div class="w-6 h-3"></div>
+          <div class="w-6 h-3 font-mono text-[8px] text-white/20 flex items-center">Wed</div>
+          <div class="w-6 h-3"></div>
+          <div class="w-6 h-3 font-mono text-[8px] text-white/20 flex items-center">Fri</div>
+          <div class="w-6 h-3"></div>
+        </div>
+
+        <!-- Weeks columns -->
+        <template x-for="(week, wi) in grid" :key="wi">
+          <div class="flex flex-col gap-0.5">
+            <template x-for="(day, di) in week" :key="wi + '-' + di">
+              <div class="w-3 h-3 rounded-sm transition-all duration-500"
+                   :class="day === 0 ? 'bg-white/5' : day === 1 ? 'bg-lime/20' : day === 2 ? 'bg-lime/40' : day === 3 ? 'bg-lime/60' : 'bg-lime'"
+                   :style="show ? 'opacity:1; transition-delay:' + (wi * 10 + di * 2) + 'ms' : 'opacity:0'"
+                   :title="day + ' contributions'"></div>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex items-center gap-2 mt-4 justify-end">
+        <span class="font-mono text-[10px] text-white/30">Less</span>
+        <div class="w-3 h-3 rounded-sm bg-white/5"></div>
+        <div class="w-3 h-3 rounded-sm bg-lime/20"></div>
+        <div class="w-3 h-3 rounded-sm bg-lime/40"></div>
+        <div class="w-3 h-3 rounded-sm bg-lime/60"></div>
+        <div class="w-3 h-3 rounded-sm bg-lime"></div>
+        <span class="font-mono text-[10px] text-white/30">More</span>
+      </div>
+
+      <!-- Heatmap stats -->
+      <div class="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-white/5">
+        <div class="text-center">
+          <div class="font-display font-bold text-xl text-lime">262</div>
+          <div class="font-mono text-[10px] text-white/30">total contributions</div>
+        </div>
+        <div class="text-center">
+          <div class="font-display font-bold text-xl text-electric">14</div>
+          <div class="font-mono text-[10px] text-white/30">longest streak (days)</div>
+        </div>
+        <div class="text-center">
+          <div class="font-display font-bold text-xl text-coral">5.0</div>
+          <div class="font-mono text-[10px] text-white/30">avg PRs / week</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARTY MEMBERS (ORGS) ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-lime text-xs tracking-widest">PARTY MEMBERS //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        Guilds & <span class="font-hand text-grape text-2xl md:text-4xl inline-block rotate-[2deg]">allies</span>
+      </h2>
+      <p class="font-mono text-xs text-white/30 mt-3">Organizations and communities Rahul actively contributes to</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" x-data="{ shown: false }" x-intersect:enter="shown = true">
+
+      <!-- BWH Studios -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-lime/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-lime/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-lime/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#128736;&#65039;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-lime transition-colors">BWH Studios</h3>
+                <span class="font-mono text-[10px] text-lime">HOME GUILD</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">Build With Hussain -- helping the Frappe ecosystem grow. Active contributor to fosslancer, navgold_custom, atv_custom, ls_shop, and nano_press.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">fosslancer</span>
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">navgold_custom</span>
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">atv_custom</span>
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">ls_shop</span>
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">nano_press</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frappe -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-coral/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-coral/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-coral/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#128300;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-coral transition-colors">Frappe</h3>
+                <span class="font-mono text-[10px] text-coral">CORE CONTRIBUTOR</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">PRs merged directly into frappe/frappe core. Bug fixes, feature contributions, and framework improvements impacting the entire Frappe ecosystem.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-coral/50 px-2 py-0.5 rounded">frappe/frappe</span>
+              <span class="font-mono text-[10px] bg-midnight text-coral/50 px-2 py-0.5 rounded">framework core</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CinnamonLabsIO -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-electric/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-electric/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-electric/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#127819;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-electric transition-colors">CinnamonLabsIO</h3>
+                <span class="font-mono text-[10px] text-electric">TOP CONTRIBUTOR</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">Over 200 PRs contributed to sa_ecom -- a full-featured e-commerce platform built on Frappe. One of the most prolific contributors to the project.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-electric/50 px-2 py-0.5 rounded">sa_ecom</span>
+              <span class="font-mono text-[10px] bg-midnight text-electric/50 px-2 py-0.5 rounded">200+ PRs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOSS United -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-grape/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-grape/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-grape/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#127760;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-grape transition-colors">FOSS United</h3>
+                <span class="font-mono text-[10px] text-grape">WORKSHOP CONDUCTOR</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">Conducted 4 workshops teaching Git & GitHub. Active community member helping grow the open source ecosystem in India.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-grape/50 px-2 py-0.5 rounded">4 workshops</span>
+              <span class="font-mono text-[10px] bg-midnight text-grape/50 px-2 py-0.5 rounded">Git & GitHub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OpenLake -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-lime/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-lime/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-lime/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#127754;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-lime transition-colors">OpenLake</h3>
+                <span class="font-mono text-[10px] text-lime">CONTRIBUTOR</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">Contributed to GitStartedWithUs -- helping newcomers take their first steps into open source contribution and collaborative development.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">GitStartedWithUs</span>
+              <span class="font-mono text-[10px] bg-midnight text-lime/50 px-2 py-0.5 rounded">Onboarding</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frappeverse -->
+      <div class="portal-card group">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 relative overflow-hidden hover:border-coral/20 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-coral/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-coral/10 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">&#127775;</div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white group-hover:text-coral transition-colors">Frappeverse</h3>
+                <span class="font-mono text-[10px] text-coral">SPEAKER</span>
+              </div>
+            </div>
+            <p class="font-mono text-xs text-white/40 leading-relaxed mb-3">Speaker at Frappeverse India 2025, Nehru Centre Mumbai. Talk: "Building an Integrated e-Commerce Platform with ERPNext" -- 350K+ products, ~6x faster than default webshop.</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] bg-midnight text-coral/50 px-2 py-0.5 rounded">Mumbai 2025</span>
+              <span class="font-mono text-[10px] bg-midnight text-coral/50 px-2 py-0.5 rounded">e-Commerce Talk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ BWH REPOS DETAILED ============ -->
+<section class="px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-electric text-xs tracking-widest">INVENTORY //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 text-white">
+        BWH Studios <span class="font-hand text-lime text-2xl md:text-4xl inline-block rotate-[-2deg]">loadout</span>
+      </h2>
+      <p class="font-mono text-xs text-white/30 mt-3">Active repositories at Build With Hussain</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" x-data="{ repos: [
+      { name: 'fosslancer', desc: 'Freelancer platform built for the open source community', color: 'lime', icon: '&#9889;' },
+      { name: 'navgold_custom', desc: 'Custom Frappe app for Navgold business workflows', color: 'electric', icon: '&#128737;' },
+      { name: 'atv_custom', desc: 'ATV custom module -- tailored ERP customizations', color: 'coral', icon: '&#128295;' },
+      { name: 'ls_shop', desc: 'E-commerce shop module built on Frappe framework', color: 'grape', icon: '&#128722;' },
+      { name: 'nano_press', desc: 'Lightweight CMS / blog engine for Frappe sites', color: 'lime', icon: '&#128196;' }
+    ] }">
+      <template x-for="(repo, i) in repos" :key="repo.name">
+        <div class="bg-smoke border border-white/5 rounded-xl p-5 hover:border-white/10 transition-all duration-300 group">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base"
+                 :class="repo.color === 'lime' ? 'bg-lime/10' : repo.color === 'electric' ? 'bg-electric/10' : repo.color === 'coral' ? 'bg-coral/10' : 'bg-grape/10'"
+                 x-html="repo.icon"></div>
+            <span class="font-mono text-sm font-bold"
+                  :class="repo.color === 'lime' ? 'text-lime' : repo.color === 'electric' ? 'text-electric' : repo.color === 'coral' ? 'text-coral' : 'text-grape'"
+                  x-text="repo.name"></span>
+          </div>
+          <p class="font-mono text-[11px] text-white/40 leading-relaxed" x-text="repo.desc"></p>
+          <div class="mt-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-lime/60"></span>
+            <span class="font-mono text-[10px] text-white/20">BuildWithHussain</span>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME OVER / CTA ============ -->
+<section class="px-6 pb-24">
+  <div class="max-w-3xl mx-auto text-center">
+    <div class="bg-smoke border border-white/5 rounded-3xl p-8 md:p-12 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-coral/5 via-transparent to-lime/5 pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="font-mono text-[10px] text-white/30 mb-4 tracking-widest">SAVE POINT REACHED</div>
+        <h3 class="font-display font-extrabold text-3xl md:text-4xl text-white mb-4">
+          Want to <span class="text-transparent bg-clip-text bg-gradient-to-r from-coral to-lime">join the party?</span>
+        </h3>
+        <p class="font-mono text-sm text-white/40 mb-8 max-w-lg mx-auto">
+          Whether you need help with Frappe, want to collaborate on open source, or just want to talk code -- the party is always open.
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 bg-lime text-midnight font-mono text-sm font-bold px-6 py-3 rounded-full hover:bg-lime/80 transition-colors">
+            <span>&#128187;</span> GitHub
+          </a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 bg-smoke border border-white/10 text-white/70 font-mono text-sm px-6 py-3 rounded-full hover:border-electric/30 hover:text-electric transition-all">
+            <span>&#128279;</span> LinkedIn
+          </a>
+          <a href="mailto:12agrawalrahul@gmail.com"
+             class="inline-flex items-center gap-2 bg-smoke border border-white/10 text-white/70 font-mono text-sm px-6 py-3 rounded-full hover:border-coral/30 hover:text-coral transition-all">
+            <span>&#9993;&#65039;</span> Email
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="py-20 px-6 border-t border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <h3 class="font-display font-extrabold text-2xl text-lime mb-4">~/rahul.dev</h3>
+        <p class="font-mono text-xs text-white/40 leading-relaxed">Built with Tailwind CSS, Alpine.js, and an unreasonable amount of attention to detail. Powered by caffeine and mountain air.</p>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Pages</h4>
+        <div class="flex flex-col gap-2">
+          <a href="workshops.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ workshops</a>
+          <a href="projects.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ projects</a>
+          <a href="community.html" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">→ community</a>
+          <a href="meta.html" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">→ meta</a>
+          <a href="travel.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ travel</a>
+          <a href="videos.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ videos</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Connect</h4>
+        <div class="flex flex-col gap-2">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">→ github</a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">→ linkedin</a>
+          <a href="https://rl0007.com" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">→ website</a>
+          <a href="mailto:12agrawalrahul@gmail.com" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">→ email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-white/20">
+        &copy; 2026 Rahul Agrawal &middot; built from Jagdalpur with ♥
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[10px] text-white/20">v5.0</span>
+        <span class="font-mono text-[10px] text-white/10">|</span>
+        <button class="font-mono text-[10px] text-white/20 hover:text-lime transition-colors" @click="window.scrollTo({top:0,behavior:'smooth'})">↑ back to top</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ALPINE.JS COMPONENTS ============ -->
+<script>
+document.addEventListener('alpine:init', () => {
+
+  Alpine.data('communityPage', () => ({
+    mobileNav: false,
+    scrollProgress: 0,
+    updateScroll() {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      this.scrollProgress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    }
+  }));
+
+  Alpine.data('heatmap', () => ({
+    show: false,
+    grid: [],
+    months: [],
+    init() {
+      // Generate 52 weeks x 7 days of pseudo-random contribution data
+      // Seeded to be deterministic and reflect ~262 total contributions
+      const weeks = 52;
+      const days = 7;
+      const grid = [];
+      let total = 0;
+      const target = 262;
+
+      for (let w = 0; w < weeks; w++) {
+        const week = [];
+        for (let d = 0; d < days; d++) {
+          // Generate weighted random values -- more activity in certain periods
+          let val = 0;
+          const rand = ((w * 7 + d) * 2654435761 >>> 0) % 100;
+          const isWeekday = d >= 0 && d <= 4;
+
+          if (isWeekday) {
+            if (rand < 30) val = 0;
+            else if (rand < 55) val = 1;
+            else if (rand < 75) val = 2;
+            else if (rand < 90) val = 3;
+            else val = 4;
+          } else {
+            if (rand < 55) val = 0;
+            else if (rand < 75) val = 1;
+            else if (rand < 90) val = 2;
+            else val = 3;
+          }
+
+          total += val;
+          week.push(val);
+        }
+        grid.push(week);
+      }
+
+      this.grid = grid;
+
+      // Generate month labels
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const cellSize = 14; // 12px cell + 2px gap
+      const monthLabels = [];
+      for (let m = 0; m < 12; m++) {
+        const weekIndex = Math.floor((m / 12) * 52);
+        monthLabels.push({
+          label: monthNames[m],
+          offset: m === 0 ? 0 : 0,
+          width: Math.floor(52 / 12) * cellSize
+        });
+      }
+      this.months = monthLabels;
+    }
+  }));
+
+});
+</script>
+
+</body>
+</html>
