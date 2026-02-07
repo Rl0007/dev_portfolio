@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Graveyard — Rahul Agrawal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Syne', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
+        hand: ['Caveat', 'cursive'],
+      },
+      colors: {
+        lime: '#c8ff00',
+        electric: '#4deeea',
+        coral: '#ff6b6b',
+        grape: '#a855f7',
+        midnight: '#0a0a0f',
+        smoke: '#1a1a2e',
+        ash: '#2a2a3e',
+        spectral: '#00ff88',
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0f; color: #e0e0e0; font-family: 'Space Mono', monospace; overflow-x: hidden; }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #00ff88; border-radius: 3px; }
+
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #00ff88, #a855f7, #00ff88);
+    z-index: 10001; transition: width 0.1s;
+  }
+
+  /* ===== NIGHT SKY STARS ===== */
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+  @keyframes twinkle-slow {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.8; }
+  }
+  @keyframes twinkle-fast {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .star {
+    position: fixed;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* ===== MOON ===== */
+  @keyframes moon-glow {
+    0%, 100% { box-shadow: 0 0 40px 10px rgba(0,255,136,0.15), 0 0 80px 20px rgba(0,255,136,0.05); }
+    50% { box-shadow: 0 0 60px 15px rgba(0,255,136,0.25), 0 0 120px 30px rgba(0,255,136,0.08); }
+  }
+
+  /* ===== SPIRIT PARTICLES ===== */
+  @keyframes rise-1 {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
+  }
+  @keyframes rise-2 {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    15% { opacity: 0.5; }
+    85% { opacity: 0.2; }
+    100% { transform: translateY(-100vh) translateX(-20px); opacity: 0; }
+  }
+  @keyframes rise-3 {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    12% { opacity: 0.7; }
+    88% { opacity: 0.1; }
+    100% { transform: translateY(-100vh) translateX(15px); opacity: 0; }
+  }
+
+  .spirit {
+    position: fixed;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== FOG ===== */
+  @keyframes fog-drift {
+    0% { transform: translateX(-25%); }
+    100% { transform: translateX(25%); }
+  }
+  @keyframes fog-drift-reverse {
+    0% { transform: translateX(25%); }
+    100% { transform: translateX(-25%); }
+  }
+
+  /* ===== TOMBSTONE ===== */
+  .tombstone-shape {
+    border-radius: 50% 50% 4px 4px / 25% 25% 4px 4px;
+  }
+
+  .tombstone-card {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tombstone-card:hover {
+    transform: translateY(-6px);
+  }
+  .tombstone-card:hover .ghost-emoji {
+    transform: translateY(-20px);
+    opacity: 1;
+  }
+  .ghost-emoji {
+    transition: all 0.5s ease;
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  /* ===== MINI PREVIEW ANIMATIONS ===== */
+  @keyframes matrix-fall {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  @keyframes cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes fake-loading {
+    0% { width: 0%; }
+    80% { width: 48%; }
+    100% { width: 48%; }
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes warp-slide {
+    0% { transform: translateX(-100%); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  @keyframes pixel-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+  }
+</style>
+</head>
+
+<body class="grain" x-data="graveyardPage()">
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" :style="'width:' + scrollProgress + '%'" @scroll.window="updateScroll()"></div>
+
+<!-- ===== ATMOSPHERIC: STARS ===== -->
+<div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+  <!-- Stars - layer 1 -->
+  <div class="star" style="top:5%;left:12%;animation:twinkle 3s infinite;"></div>
+  <div class="star" style="top:8%;left:45%;animation:twinkle-slow 5s infinite 0.5s;"></div>
+  <div class="star" style="top:3%;left:78%;animation:twinkle-fast 2s infinite 1s;"></div>
+  <div class="star" style="top:12%;left:23%;animation:twinkle 4s infinite 0.3s;"></div>
+  <div class="star" style="top:6%;left:67%;animation:twinkle-slow 6s infinite 1.5s;"></div>
+  <div class="star" style="top:15%;left:91%;animation:twinkle-fast 2.5s infinite 0.8s;"></div>
+  <div class="star" style="top:18%;left:34%;animation:twinkle 3.5s infinite 2s;"></div>
+  <div class="star" style="top:10%;left:56%;animation:twinkle-slow 4.5s infinite 0.2s;"></div>
+  <div class="star" style="top:22%;left:8%;animation:twinkle-fast 2.2s infinite 1.2s;"></div>
+  <div class="star" style="top:25%;left:82%;animation:twinkle 3.8s infinite 0.7s;"></div>
+  <!-- Stars - layer 2 -->
+  <div class="star" style="top:2%;left:30%;width:3px;height:3px;animation:twinkle-slow 5.5s infinite 1.8s;"></div>
+  <div class="star" style="top:14%;left:50%;animation:twinkle 2.8s infinite 0.4s;"></div>
+  <div class="star" style="top:20%;left:15%;animation:twinkle-fast 2.1s infinite 2.5s;"></div>
+  <div class="star" style="top:7%;left:72%;width:3px;height:3px;animation:twinkle 4.2s infinite 1.1s;"></div>
+  <div class="star" style="top:16%;left:40%;animation:twinkle-slow 5s infinite 0.9s;"></div>
+  <div class="star" style="top:28%;left:60%;animation:twinkle-fast 1.8s infinite 1.7s;"></div>
+  <div class="star" style="top:4%;left:88%;animation:twinkle 3.2s infinite 2.2s;"></div>
+  <div class="star" style="top:11%;left:4%;width:3px;height:3px;animation:twinkle-slow 4.8s infinite 0.6s;"></div>
+  <div class="star" style="top:30%;left:25%;animation:twinkle 3.6s infinite 1.4s;"></div>
+  <div class="star" style="top:9%;left:95%;animation:twinkle-fast 2.4s infinite 0.1s;"></div>
+  <!-- Stars - layer 3 -->
+  <div class="star" style="top:35%;left:18%;animation:twinkle 4s infinite 2.8s;"></div>
+  <div class="star" style="top:32%;left:52%;animation:twinkle-slow 5.2s infinite 1.3s;"></div>
+  <div class="star" style="top:38%;left:75%;animation:twinkle-fast 2.6s infinite 0.5s;"></div>
+  <div class="star" style="top:40%;left:38%;animation:twinkle 3.4s infinite 1.9s;"></div>
+  <div class="star" style="top:42%;left:5%;width:3px;height:3px;animation:twinkle-slow 4.6s infinite 2.1s;"></div>
+  <div class="star" style="top:1%;left:58%;animation:twinkle-fast 1.9s infinite 0.3s;"></div>
+  <div class="star" style="top:45%;left:85%;animation:twinkle 3.9s infinite 1.6s;"></div>
+  <div class="star" style="top:26%;left:48%;animation:twinkle-slow 5.8s infinite 2.4s;"></div>
+  <div class="star" style="top:19%;left:63%;width:3px;height:3px;animation:twinkle 4.4s infinite 0.8s;"></div>
+  <div class="star" style="top:34%;left:93%;animation:twinkle-fast 2.3s infinite 1.0s;"></div>
+  <div class="star" style="top:48%;left:32%;animation:twinkle 3.7s infinite 2.6s;"></div>
+  <div class="star" style="top:50%;left:70%;animation:twinkle-slow 4.3s infinite 0.7s;"></div>
+  <div class="star" style="top:36%;left:10%;animation:twinkle-fast 2.0s infinite 1.5s;"></div>
+  <div class="star" style="top:44%;left:55%;animation:twinkle 3.1s infinite 2.0s;"></div>
+  <div class="star" style="top:52%;left:20%;animation:twinkle-slow 5.4s infinite 0.2s;"></div>
+</div>
+
+<!-- ===== ATMOSPHERIC: MOON ===== -->
+<div class="fixed top-16 right-12 md:right-24 w-20 h-20 md:w-28 md:h-28 rounded-full pointer-events-none z-0" aria-hidden="true"
+     style="background: radial-gradient(circle at 35% 35%, #e8ffe8 0%, #c0f0c0 30%, #80d080 60%, #408040 100%);
+            animation: moon-glow 4s ease-in-out infinite;">
+  <!-- Craters -->
+  <div class="absolute w-4 h-4 rounded-full bg-black/10" style="top:25%;left:40%;"></div>
+  <div class="absolute w-3 h-3 rounded-full bg-black/8" style="top:55%;left:25%;"></div>
+  <div class="absolute w-2 h-2 rounded-full bg-black/10" style="top:40%;left:60%;"></div>
+  <div class="absolute w-5 h-5 rounded-full bg-black/5" style="top:65%;left:50%;"></div>
+</div>
+
+<!-- ===== ATMOSPHERIC: SPIRIT PARTICLES ===== -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+  <div class="spirit bg-spectral/60" style="bottom:0;left:8%;animation:rise-1 12s linear infinite;"></div>
+  <div class="spirit bg-white/40" style="bottom:0;left:22%;animation:rise-2 15s linear infinite 2s;"></div>
+  <div class="spirit bg-spectral/50" style="bottom:0;left:35%;animation:rise-3 18s linear infinite 4s;"></div>
+  <div class="spirit bg-white/30" style="bottom:0;left:48%;animation:rise-1 14s linear infinite 6s;"></div>
+  <div class="spirit bg-spectral/40" style="bottom:0;left:60%;animation:rise-2 16s linear infinite 1s;"></div>
+  <div class="spirit bg-white/50" style="bottom:0;left:72%;animation:rise-3 13s linear infinite 3s;"></div>
+  <div class="spirit bg-spectral/60" style="bottom:0;left:85%;animation:rise-1 17s linear infinite 5s;"></div>
+  <div class="spirit bg-white/30" style="bottom:0;left:15%;animation:rise-2 19s linear infinite 7s;"></div>
+  <div class="spirit bg-spectral/50" style="bottom:0;left:55%;animation:rise-3 11s linear infinite 8s;"></div>
+  <div class="spirit bg-white/40" style="bottom:0;left:90%;animation:rise-1 20s linear infinite 3.5s;"></div>
+  <div class="spirit bg-spectral/30" style="bottom:0;left:42%;animation:rise-2 14s linear infinite 9s;"></div>
+  <div class="spirit bg-white/60" style="bottom:0;left:3%;animation:rise-3 16s linear infinite 6.5s;"></div>
+</div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="fixed top-0 left-0 w-full z-[1000] backdrop-blur-md bg-midnight/80 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="font-display font-extrabold text-xl text-lime">~/rahul <span class="text-white/40">.dev</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">workshops</a>
+      <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">projects</a>
+      <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors duration-300">community</a>
+      <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors duration-300">meta</a>
+      <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors duration-300">travel</a>
+      <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors duration-300">videos</a>
+      <a href="graveyard.html" class="text-sm text-spectral font-bold transition-colors duration-300">graveyard</a>
+    </div>
+    <button @click="mobileNav = !mobileNav" class="md:hidden text-white/60 text-2xl" aria-label="Toggle menu">
+      <span x-text="mobileNav ? '✕' : '☰'"></span>
+    </button>
+  </div>
+  <div x-show="mobileNav" x-transition class="md:hidden border-t border-white/5 bg-midnight/95 backdrop-blur-xl px-6 py-4 flex flex-col gap-3">
+    <a href="workshops.html" class="text-sm text-white/60 hover:text-lime transition-colors">workshops</a>
+    <a href="projects.html" class="text-sm text-white/60 hover:text-electric transition-colors">projects</a>
+    <a href="community.html" class="text-sm text-white/60 hover:text-coral transition-colors">community</a>
+    <a href="meta.html" class="text-sm text-white/60 hover:text-grape transition-colors">meta</a>
+    <a href="travel.html" class="text-sm text-white/60 hover:text-lime transition-colors">travel</a>
+    <a href="videos.html" class="text-sm text-white/60 hover:text-electric transition-colors">videos</a>
+    <a href="graveyard.html" class="text-sm text-spectral font-bold transition-colors">graveyard</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+  <!-- Background blobs -->
+  <div class="absolute top-20 left-10 w-72 h-72 bg-spectral/5 blur-3xl" style="animation: morph 8s ease-in-out infinite;"></div>
+  <div class="absolute bottom-20 right-10 w-96 h-96 bg-grape/10 blur-3xl" style="animation: morph 8s ease-in-out infinite; animation-delay: -4s;"></div>
+
+  <!-- Ground fog at bottom -->
+  <div class="absolute bottom-0 left-0 w-[200%] h-48 pointer-events-none" aria-hidden="true"
+       style="background: linear-gradient(to top, rgba(0,255,136,0.06) 0%, transparent 100%); animation: fog-drift 20s ease-in-out infinite alternate;"></div>
+  <div class="absolute bottom-0 left-0 w-[200%] h-32 pointer-events-none" aria-hidden="true"
+       style="background: linear-gradient(to top, rgba(168,85,247,0.04) 0%, transparent 100%); animation: fog-drift-reverse 25s ease-in-out infinite alternate;"></div>
+
+  <div class="text-center z-10 px-6 max-w-4xl mx-auto">
+    <!-- ASCII cemetery gate -->
+    <div class="font-mono text-spectral/40 text-[10px] md:text-xs leading-tight mb-8 select-none" aria-hidden="true">
+      <pre class="inline-block text-left">
+     _.-=-._.-=-._.-=-._.-=-._.-=-._
+   ,'                               `.
+  ;    R . I . P .   I D E A S        ;
+  ;        ___     ___     ___        ;
+  ;       | + |   | + |   | + |       ;
+  ;       |   |   |   |   |   |       ;
+  ;  ___  |   |   |   |   |   |  ___  ;
+  ; | + | |   |   |   |   |   | | + | ;
+  `.___.'=`___.'===`___.'===`___.'=`___.'
+  ~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~</pre>
+    </div>
+
+    <div class="mb-6">
+      <span class="inline-block bg-spectral/10 border border-spectral/30 text-spectral text-xs font-mono px-4 py-2 rounded-full">
+        Where rejected ideas rest in peace
+      </span>
+    </div>
+
+    <h1 class="font-display font-extrabold text-6xl md:text-8xl lg:text-9xl leading-none mb-6">
+      <span class="block text-white">The</span>
+      <span class="block text-transparent bg-clip-text bg-gradient-to-r from-spectral via-grape to-spectral">
+        Graveyard
+      </span>
+    </h1>
+
+    <p class="font-mono text-white/50 text-sm md:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+      every portfolio has ideas that didn't make the cut.<br>
+      here they rest -- <span class="text-spectral">remembered</span>, <span class="text-grape">mourned</span>, and occasionally <span class="text-coral">laughed at</span>.
+    </p>
+
+    <div class="mt-12 flex flex-col items-center gap-2 text-white/30">
+      <span class="text-xs font-mono">enter the cemetery</span>
+      <div class="w-5 h-8 border-2 border-spectral/30 rounded-full flex justify-center pt-1">
+        <div class="w-1 h-2 bg-spectral rounded-full animate-bounce"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CEMETERY MAP ============ -->
+<section class="py-16 px-6 border-y border-white/5 bg-smoke/30 relative z-10">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="font-mono text-spectral text-sm tracking-widest">CEMETERY MAP //</span>
+      <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 text-white">
+        Navigate the <span class="font-hand text-grape text-2xl md:text-3xl inline-block rotate-[-3deg]">grounds</span>
+      </h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <a href="#animation-row" class="group bg-midnight/50 border border-white/5 rounded-xl p-5 text-center hover:border-spectral/30 transition-all duration-300">
+        <div class="text-3xl mb-2">&#127917;</div>
+        <div class="font-display font-bold text-sm text-spectral group-hover:text-white transition-colors">Animation Row</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">3 tombstones</div>
+      </a>
+      <a href="#layout-lane" class="group bg-midnight/50 border border-white/5 rounded-xl p-5 text-center hover:border-grape/30 transition-all duration-300">
+        <div class="text-3xl mb-2">&#128444;&#65039;</div>
+        <div class="font-display font-bold text-sm text-grape group-hover:text-white transition-colors">Layout Lane</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">4 tombstones</div>
+      </a>
+      <a href="#feature-falls" class="group bg-midnight/50 border border-white/5 rounded-xl p-5 text-center hover:border-coral/30 transition-all duration-300">
+        <div class="text-3xl mb-2">&#9881;&#65039;</div>
+        <div class="font-display font-bold text-sm text-coral group-hover:text-white transition-colors">Feature Falls</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">4 tombstones</div>
+      </a>
+      <a href="#framework-forest" class="group bg-midnight/50 border border-white/5 rounded-xl p-5 text-center hover:border-electric/30 transition-all duration-300">
+        <div class="text-3xl mb-2">&#127795;</div>
+        <div class="font-display font-bold text-sm text-electric group-hover:text-white transition-colors">Framework Forest</div>
+        <div class="font-mono text-[10px] text-white/30 mt-1">5 tombstones</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANIMATION ROW ============ -->
+<section id="animation-row" class="py-24 px-6 relative z-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-spectral text-sm tracking-widest">ROW A //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Animation <span class="font-hand text-spectral text-3xl md:text-5xl inline-block rotate-[-3deg]">Row</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg">the ones that moved too much -- literally.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Tombstone: Matrix Rain -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-spectral to-grape"></div>
+          <!-- Ghost hover emoji -->
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Matrix Rain -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex gap-1 justify-center items-start p-2">
+              <div class="font-mono text-[8px] text-spectral/70 leading-none" style="animation: matrix-fall 3s linear infinite;">0 1 1 0 1</div>
+              <div class="font-mono text-[8px] text-spectral/50 leading-none" style="animation: matrix-fall 2.5s linear infinite 0.5s;">1 0 0 1 0</div>
+              <div class="font-mono text-[8px] text-spectral/60 leading-none" style="animation: matrix-fall 3.5s linear infinite 1s;">0 0 1 1 0</div>
+              <div class="font-mono text-[8px] text-spectral/40 leading-none" style="animation: matrix-fall 2.8s linear infinite 0.3s;">1 1 0 0 1</div>
+              <div class="font-mono text-[8px] text-spectral/70 leading-none" style="animation: matrix-fall 3.2s linear infinite 0.8s;">0 1 0 1 1</div>
+              <div class="font-mono text-[8px] text-spectral/50 leading-none" style="animation: matrix-fall 2.6s linear infinite 1.3s;">1 0 1 0 0</div>
+            </div>
+
+            <!-- Headstone -->
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Matrix Rain</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Day 1 &middot; Died: Day 1</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Looked cool for 5 seconds, nauseating for 5 minutes"</div>
+            </div>
+
+            <!-- Expand autopsy -->
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-spectral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Full-screen Matrix-style raining green characters as page background</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Instant performance murder. Made the entire page stutter. Also, it's been done a million times.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Subtle twinkling stars (way classier)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Cursor Stalker -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.1s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-grape to-spectral"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Cursor trail -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="flex items-center gap-1">
+                <div class="w-3 h-3 rounded-full bg-grape/20"></div>
+                <div class="w-4 h-4 rounded-full bg-grape/30"></div>
+                <div class="w-5 h-5 rounded-full bg-grape/40"></div>
+                <div class="w-6 h-6 rounded-full bg-grape/60"></div>
+                <div class="w-4 h-4 rounded-full bg-spectral border-2 border-spectral/60" style="animation: cursor-blink 1s infinite;"></div>
+              </div>
+              <div class="absolute bottom-2 right-2 font-mono text-[8px] text-white/20">cursor.trail.js</div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Cursor Stalker</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Day 2 &middot; Died: Day 2</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"A trail of particles following your mouse, because why not"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-spectral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Glowing particle trail that follows your cursor with physics-based decay</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Violated CLAUDE.md -- no raw JavaScript allowed. Also, mobile users would see literally nothing.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Clean hover effects that work everywhere</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Page Transition Warps -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.2s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-spectral to-electric"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Warp transition -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="absolute w-full h-1 bg-gradient-to-r from-transparent via-electric to-transparent" style="animation: warp-slide 2s ease-in-out infinite;"></div>
+              <div class="absolute w-full h-1 bg-gradient-to-r from-transparent via-spectral to-transparent top-8" style="animation: warp-slide 2s ease-in-out infinite 0.5s;"></div>
+              <div class="absolute w-full h-1 bg-gradient-to-r from-transparent via-grape to-transparent bottom-8" style="animation: warp-slide 2s ease-in-out infinite 1s;"></div>
+              <span class="font-mono text-[10px] text-white/20 relative z-10">PAGE TRANSITION</span>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Page Warps</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Day 3 &middot; Died: Day 3</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Star Trek warp speed between pages -- engage!"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-spectral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Sci-fi warp animation when navigating between pages, with light streaks and zoom effects</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Requires a SPA framework or the View Transitions API. Static HTML pages said no. Also, would add 2-3 seconds of delay on every click.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Instant page loads (the real luxury)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== THE KEEPER — Speech Bubble 1 ===== -->
+<section class="py-12 px-6 relative z-10">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-start gap-4" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out;">
+      <div class="text-4xl flex-shrink-0">&#129503;</div>
+      <div class="bg-smoke border border-spectral/20 rounded-2xl rounded-tl-none p-5 relative">
+        <div class="absolute -left-2 top-3 w-4 h-4 bg-smoke border-l border-b border-spectral/20 rotate-45"></div>
+        <p class="font-hand text-xl text-spectral/80 leading-relaxed relative z-10">
+          "Ah, the animation zone. Where CPU cycles come to die. Every developer's first instinct is to add
+          Matrix rain and cursor trails. We've all been there. Let's continue to the layout section..."
+        </p>
+        <span class="font-mono text-[10px] text-white/20 mt-2 block">-- The Keeper of the Graveyard</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAYOUT LANE ============ -->
+<section id="layout-lane" class="py-24 px-6 relative z-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-grape text-sm tracking-widest">ROW B //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Layout <span class="font-hand text-grape text-3xl md:text-5xl inline-block rotate-[2deg]">Lane</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg">entire design directions that got scrapped.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- Tombstone: Windows 95 -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-grape to-electric"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Win95 -->
+            <div class="w-full h-24 bg-[#008080] rounded-lg mb-4 overflow-hidden relative p-2">
+              <div class="bg-[#c0c0c0] rounded-sm h-full border-2 border-t-white border-l-white border-b-[#808080] border-r-[#808080]">
+                <div class="bg-[#000080] text-white text-[8px] font-mono px-1 flex items-center justify-between">
+                  <span>portfolio.exe</span>
+                  <span>_ [] X</span>
+                </div>
+                <div class="p-1 font-mono text-[7px] text-black">
+                  <div>C:\RAHUL> dir /projects</div>
+                  <div class="text-[#808080]">Loading...</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Windows 95 Theme</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Brainstorm &middot; Died: Brainstorm</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Start > All Programs > Rahul > Portfolio.exe"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-grape transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Entire portfolio styled as Windows 95, with draggable windows, start menu, and taskbar</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Too gimmicky for a professional portfolio. Also, Rahul was born in the late 90s. Nostalgia for an OS you never used is just cosplay.</p>
+              <p><span class="text-electric">REPLACED BY:</span> The current dark minimal aesthetic (timeless, not trendy)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Brutalist -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.1s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-coral to-grape"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Brutalist -->
+            <div class="w-full h-24 bg-white rounded-lg mb-4 overflow-hidden relative p-2">
+              <div class="font-display font-extrabold text-black text-xl leading-none">RAHUL</div>
+              <div class="font-mono text-[8px] text-black mt-1 border-b-2 border-black pb-1">SDE // FRAPPE // OSS</div>
+              <div class="flex gap-1 mt-1">
+                <div class="bg-black text-white text-[7px] font-mono px-1">PROJECTS</div>
+                <div class="bg-red-500 text-white text-[7px] font-mono px-1">CONTACT</div>
+                <div class="border border-black text-black text-[7px] font-mono px-1">ABOUT</div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Brutalist Design</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Mood Board &middot; Died: First Draft</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Raw, ugly, intentionally broken -- it's art, you wouldn't get it"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-grape transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Aggressive brutalist web design -- ugly on purpose, massive text, clashing colors, raw HTML energy</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Turns out "ugly on purpose" and "ugly by accident" are indistinguishable to recruiters looking at your portfolio.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Polished dark theme that says "I have taste"</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Comic Book -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.2s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-lime to-coral"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Comic panels -->
+            <div class="w-full h-24 bg-yellow-50 rounded-lg mb-4 overflow-hidden relative p-2 grid grid-cols-3 gap-1">
+              <div class="bg-white border-2 border-black rounded-sm flex items-center justify-center">
+                <span class="font-display text-[10px] text-black font-bold">POW!</span>
+              </div>
+              <div class="bg-white border-2 border-black rounded-sm flex items-center justify-center">
+                <span class="font-display text-[8px] text-red-500 font-bold">CODE!</span>
+              </div>
+              <div class="bg-white border-2 border-black rounded-sm flex items-center justify-center">
+                <span class="font-display text-[10px] text-blue-500 font-bold">ZAP!</span>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Comic Book Layout</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Insomnia &middot; Died: Morning</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Every section a panel, speech bubbles everywhere. KAPOW!"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-grape transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Entire portfolio as a scrollable comic strip with panels, speech bubbles, and onomatopoeia</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Responsive comic panels are a CSS nightmare. Also, explaining ERPNext contributions in comic form felt unhinged.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Card-based layouts that don't require a cape</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Newspaper -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.3s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-electric to-lime"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Newspaper -->
+            <div class="w-full h-24 bg-amber-50 rounded-lg mb-4 overflow-hidden relative p-2">
+              <div class="text-center border-b border-black pb-0.5 mb-1">
+                <div class="font-display font-extrabold text-[10px] text-black tracking-widest">THE DAILY AGRAWAL</div>
+              </div>
+              <div class="columns-2 gap-1 text-[5px] text-black/60 font-mono leading-tight">
+                <p>Local dev ships 262 PRs, colleagues stunned. "We didn't think it was possible," says team lead.</p>
+                <p>Breaking: Man attends conference, gives talk about e-commerce. More at 11.</p>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Newspaper Layout</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: "What if..." &middot; Died: "Nevermind"</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"EXTRA EXTRA! Dev portfolio now in broadsheet format!"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-grape transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Multi-column newspaper layout with headlines, bylines, and classified ads section for contact info</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> CSS columns are unreliable across browsers. Also, nobody under 30 has read a physical newspaper.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Grid-based responsive layouts that actually work</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== THE KEEPER — Speech Bubble 2 ===== -->
+<section class="py-12 px-6 relative z-10">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-start gap-4" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out;">
+      <div class="text-4xl flex-shrink-0">&#129503;</div>
+      <div class="bg-smoke border border-grape/20 rounded-2xl rounded-tl-none p-5 relative">
+        <div class="absolute -left-2 top-3 w-4 h-4 bg-smoke border-l border-b border-grape/20 rotate-45"></div>
+        <p class="font-hand text-xl text-grape/80 leading-relaxed relative z-10">
+          "The layout section is always the biggest graveyard. So many directions, so many prototypes.
+          The brutalist one almost made it, honestly. Let's see what features almost haunted this site..."
+        </p>
+        <span class="font-mono text-[10px] text-white/20 mt-2 block">-- The Keeper of the Graveyard</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURE FALLS ============ -->
+<section id="feature-falls" class="py-24 px-6 relative z-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-coral text-sm tracking-widest">ROW C //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Feature <span class="font-hand text-coral text-3xl md:text-5xl inline-block rotate-[-2deg]">Falls</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg">features that seemed genius at 2am but didn't survive the morning.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- Tombstone: Clippy -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-coral to-lime"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Clippy -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-end justify-end p-3">
+              <div class="bg-amber-100 border border-amber-300 rounded-lg p-2 text-[8px] text-black font-mono max-w-[70%] relative">
+                <div class="absolute -bottom-1 right-4 w-3 h-3 bg-amber-100 border-r border-b border-amber-300 rotate-45"></div>
+                It looks like you're browsing a portfolio! Would you like help with that?
+              </div>
+              <div class="text-2xl ml-2">&#128206;</div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Clippy Assistant</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: 2am Idea &middot; Died: 2:05am</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"It looks like you're hiring! Would you like to see Rahul's resume?"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-coral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Clippy-style assistant that pops up with sarcastic comments as you scroll through the portfolio</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Genuinely funny for about 30 seconds. Then you want to throw your monitor. User experience matters more than comedy.</p>
+              <p><span class="text-electric">REPLACED BY:</span> The terminal on the homepage (interactive but not intrusive)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Background Music -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.1s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-lime to-coral"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Cassette -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="bg-ash border border-white/10 rounded-lg px-4 py-2 flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full border-2 border-spectral/40" style="animation: spin-slow 3s linear infinite;">
+                  <div class="w-1 h-1 bg-spectral/60 rounded-full mx-auto mt-2"></div>
+                </div>
+                <div class="font-mono text-[8px] text-white/40">
+                  <div>NOW PLAYING:</div>
+                  <div class="text-spectral">lofi_coding.mp3</div>
+                </div>
+                <div class="w-6 h-6 rounded-full border-2 border-spectral/40" style="animation: spin-slow 3s linear infinite;">
+                  <div class="w-1 h-1 bg-spectral/60 rounded-full mx-auto mt-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Background Music</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Vibes &middot; Died: Common Sense</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Lo-fi beats to browse portfolios to"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-coral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Embedded lo-fi music player with cassette tape UI, auto-playing ambient soundtrack</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Auto-playing audio is a war crime. Also, people browse portfolios at work, in meetings, on public transit. Nobody wants surprise music.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Peaceful silence (the best soundtrack)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Dark/Light Toggle -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.2s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-grape to-lime"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Toggle -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center gap-6">
+              <div class="text-center">
+                <div class="text-2xl">&#127769;</div>
+                <div class="font-mono text-[8px] text-white/40">dark</div>
+              </div>
+              <div class="w-12 h-6 bg-ash rounded-full border border-white/10 flex items-center px-1">
+                <div class="w-4 h-4 bg-lime rounded-full" style="animation: cursor-blink 2s infinite;"></div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl">&#9728;&#65039;</div>
+                <div class="font-mono text-[8px] text-white/40">light</div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Light Mode Toggle</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Best Practices &middot; Died: Aesthetic Integrity</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Accessibility! User preference! ...but the dark mode looks SO good"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-coral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> A toggle to switch between dark and light themes with smooth transition</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> The entire design language -- the neon accents, the glowing borders, the atmospheric effects -- only works in dark mode. Light mode would need a complete redesign.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Commitment to the dark side (force)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Loading Screen -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.3s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-electric to-grape"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <!-- Mini preview: Loading stuck at 48% -->
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex flex-col items-center justify-center gap-2 p-4">
+              <div class="font-mono text-[10px] text-white/40">LOADING PORTFOLIO...</div>
+              <div class="w-full h-3 bg-ash rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-electric to-grape rounded-full" style="animation: fake-loading 4s ease-out infinite;"></div>
+              </div>
+              <div class="font-mono text-[8px] text-coral">48% -- stuck here since 2024</div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Loading Screen</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Every Tutorial &middot; Died: Page Speed Insights</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Please wait while we load this static HTML page..."</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-coral transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Fancy loading screen with progress bar, witty loading messages, and a dramatic reveal animation</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> It's a static HTML site loaded from CDN. It loads in under a second. Adding a fake 3-second loading screen is lying to users for aesthetics.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Instant page load (the flex is that there's nothing to load)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== THE KEEPER — Speech Bubble 3 ===== -->
+<section class="py-12 px-6 relative z-10">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-start gap-4" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.6s ease-out;">
+      <div class="text-4xl flex-shrink-0">&#129503;</div>
+      <div class="bg-smoke border border-coral/20 rounded-2xl rounded-tl-none p-5 relative">
+        <div class="absolute -left-2 top-3 w-4 h-4 bg-smoke border-l border-b border-coral/20 rotate-45"></div>
+        <p class="font-hand text-xl text-coral/80 leading-relaxed relative z-10">
+          "The loading screen one gets me every time. A fake loading bar for a static HTML page.
+          The audacity. Now let's visit the darkest corner of the graveyard -- the framework forest..."
+        </p>
+        <span class="font-mono text-[10px] text-white/20 mt-2 block">-- The Keeper of the Graveyard</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FRAMEWORK FOREST ============ -->
+<section id="framework-forest" class="py-24 px-6 relative z-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-electric text-sm tracking-widest">ROW D //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Framework <span class="font-hand text-electric text-3xl md:text-5xl inline-block rotate-[3deg]">Forest</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg">entire technology rewrites that were considered and abandoned.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Tombstone: React Rewrite -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-electric to-spectral"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="font-mono text-[9px] text-electric/60 text-center leading-relaxed">
+                <div>import React from 'react'</div>
+                <div class="text-white/30">const Portfolio = () =></div>
+                <div class="text-coral/60">// TODO: everything</div>
+                <div class="text-white/30">export default Portfolio</div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">React Rewrite</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: npm init &middot; Died: node_modules</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Let me just install 847 dependencies for a static portfolio"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Full React/Next.js rewrite with SSR, dynamic routing, and component library</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> 200MB node_modules for what ended up being 7 static HTML files. The build step alone was longer than writing the entire portfolio in vanilla HTML.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Zero-dependency HTML + Tailwind CDN + Alpine.js (0.00s build time)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Three.js Globe -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.1s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-spectral to-electric"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="w-16 h-16 rounded-full border-2 border-electric/30 relative" style="animation: spin-slow 8s linear infinite;">
+                <div class="absolute inset-0 rounded-full border border-electric/10" style="border-width: 1px 1px 0 0; transform: rotate(30deg);"></div>
+                <div class="absolute inset-2 rounded-full border border-electric/10" style="border-width: 0 1px 1px 0; transform: rotate(-20deg);"></div>
+                <div class="absolute top-1/2 left-0 right-0 h-px bg-electric/15"></div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Three.js Globe</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: GitHub Trending &middot; Died: Reality Check</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"Spinning 3D globe with markers for all my contributions"</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Interactive 3D globe showing contribution locations with Three.js, rotating with mouse interaction</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> 300KB+ library for a spinning ball. Kills mobile performance. Also, all contributions are from Jagdalpur -- the globe would have exactly one dot.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Simple text: "based in Jagdalpur, India" (same info, 0KB)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: WebGL Particles -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.2s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-lime to-electric"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center">
+              <div class="relative w-full h-full flex items-center justify-center">
+                <div class="absolute w-2 h-2 bg-lime/40 rounded-full" style="top:20%;left:30%;animation:twinkle 2s infinite;"></div>
+                <div class="absolute w-1.5 h-1.5 bg-electric/40 rounded-full" style="top:60%;left:50%;animation:twinkle-slow 3s infinite 0.5s;"></div>
+                <div class="absolute w-2 h-2 bg-grape/40 rounded-full" style="top:35%;left:70%;animation:twinkle-fast 1.5s infinite 1s;"></div>
+                <div class="absolute w-1 h-1 bg-coral/40 rounded-full" style="top:70%;left:20%;animation:twinkle 2.5s infinite 0.3s;"></div>
+                <div class="absolute w-1.5 h-1.5 bg-lime/30 rounded-full" style="top:45%;left:85%;animation:twinkle-slow 4s infinite 0.8s;"></div>
+                <div class="absolute w-2 h-2 bg-spectral/40 rounded-full" style="top:15%;left:55%;animation:twinkle-fast 1.8s infinite 1.2s;"></div>
+                <span class="font-mono text-[8px] text-white/20">10,000 particles.webgl</span>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">WebGL Particles</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: CodePen &middot; Died: Mobile Safari</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"10,000 particles forming my name. GPU go brrr."</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> WebGL particle system that forms text, reacts to mouse, and transitions between shapes</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Crashed on every phone tested. Desktop fans started spinning. Battery life reported missing. The demo was cool, the experience was terrible.</p>
+              <p><span class="text-electric">REPLACED BY:</span> CSS-only spirit particles (12 divs doing the job of 10,000 WebGL points)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Terminal-Only Portfolio -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.3s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-spectral to-lime"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative p-2 font-mono text-[8px]">
+              <div class="text-spectral">rahul@portfolio:~$</div>
+              <div class="text-white/40">cat about.txt</div>
+              <div class="text-white/60 mt-1">SDE @ BWH Studios...</div>
+              <div class="text-spectral mt-1">rahul@portfolio:~$</div>
+              <div class="text-white/40 inline">ls projects/</div>
+              <div class="inline w-1.5 h-3 bg-spectral/60 ml-0.5" style="animation: cursor-blink 1s infinite; display: inline-block;"></div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Terminal-Only Site</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: "I'm a real developer" &middot; Died: UX</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"The entire portfolio is a CLI. Type 'help' to begin."</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Full terminal emulator -- type commands to navigate, read about projects, view stats. No GUI at all.</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> 90% of visitors would close the tab instantly. Recruiters don't want to learn CLI commands to see your work. Cool gatekeeping, terrible UX.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Mini terminal on homepage (best of both worlds)</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tombstone: Pixel Art -->
+      <article class="tombstone-card" x-data="{ open: false }" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out 0.4s;">
+        <div class="bg-smoke border border-white/5 rounded-2xl overflow-hidden relative">
+          <div class="h-1.5 bg-gradient-to-r from-grape to-coral"></div>
+          <div class="absolute -top-4 right-4 text-2xl ghost-emoji pointer-events-none" aria-hidden="true">&#128123;</div>
+          <div class="p-6">
+            <div class="w-full h-24 bg-midnight rounded-lg mb-4 overflow-hidden relative flex items-center justify-center gap-0.5">
+              <!-- Pixel art mini display -->
+              <div class="grid grid-cols-8 gap-px" style="animation: pixel-blink 3s infinite;">
+                <div class="w-2 h-2 bg-spectral/60"></div><div class="w-2 h-2 bg-spectral/40"></div><div class="w-2 h-2"></div><div class="w-2 h-2 bg-electric/40"></div><div class="w-2 h-2 bg-electric/60"></div><div class="w-2 h-2"></div><div class="w-2 h-2 bg-grape/40"></div><div class="w-2 h-2 bg-grape/60"></div>
+                <div class="w-2 h-2 bg-spectral/40"></div><div class="w-2 h-2 bg-spectral/80"></div><div class="w-2 h-2 bg-spectral/40"></div><div class="w-2 h-2 bg-electric/60"></div><div class="w-2 h-2 bg-electric/80"></div><div class="w-2 h-2 bg-electric/40"></div><div class="w-2 h-2 bg-grape/60"></div><div class="w-2 h-2 bg-grape/80"></div>
+                <div class="w-2 h-2"></div><div class="w-2 h-2 bg-spectral/40"></div><div class="w-2 h-2"></div><div class="w-2 h-2"></div><div class="w-2 h-2 bg-electric/40"></div><div class="w-2 h-2"></div><div class="w-2 h-2"></div><div class="w-2 h-2 bg-grape/40"></div>
+              </div>
+            </div>
+
+            <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-4 text-center mb-4">
+              <div class="font-hand text-spectral/60 text-sm mb-1">R.I.P.</div>
+              <h3 class="font-display font-bold text-lg text-white">Pixel Art Portfolio</h3>
+              <div class="font-mono text-[10px] text-white/30 mt-1">Born: Nostalgia &middot; Died: Resolution</div>
+              <div class="font-mono text-[10px] text-spectral/50 mt-2 italic">"8-bit everything. Pixel Rahul. Pixel projects. Pixel dreams."</div>
+            </div>
+
+            <button @click="open = !open" class="w-full flex items-center justify-between text-white/40 hover:text-electric transition-colors font-mono text-xs py-2" :aria-expanded="open.toString()">
+              <span x-text="open ? '// hide autopsy' : '// read autopsy report'"></span>
+              <span class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">&#9660;</span>
+            </button>
+            <div x-show="open" x-transition class="text-xs font-mono text-white/40 space-y-2 pb-2">
+              <p><span class="text-spectral">WHAT:</span> Entire portfolio in pixel art style -- 8-bit fonts, pixel avatars, retro game aesthetics, chiptune music</p>
+              <p><span class="text-coral">CAUSE OF DEATH:</span> Would need custom pixel art for every section. Neither of us can draw. Also, pixel text is hard to read on 4K displays. Retro charm doesn't scale.</p>
+              <p><span class="text-electric">REPLACED BY:</span> Modern typography that's actually legible</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ EASTER EGG — Half-buried tombstone ============ -->
+<section class="py-16 px-6 relative z-10">
+  <div class="max-w-md mx-auto text-center" x-intersect:enter="$el.style.opacity = 1" style="opacity: 0; transition: opacity 0.8s ease-out;">
+    <div class="relative">
+      <!-- Half buried tombstone -->
+      <div class="tombstone-shape bg-gradient-to-b from-ash/80 to-smoke/60 border border-white/5 p-6 text-center mx-auto max-w-xs relative overflow-hidden">
+        <!-- Dirt overlay on bottom half -->
+        <div class="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-midnight via-smoke/80 to-transparent pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="font-hand text-spectral/40 text-sm mb-1">R.I.P.</div>
+          <h3 class="font-display font-bold text-base text-white/60">This Graveyard Page</h3>
+          <div class="font-mono text-[10px] text-white/20 mt-1">(v1)</div>
+          <div class="font-mono text-[10px] text-spectral/30 mt-2 italic">"It was too meta to live"</div>
+        </div>
+      </div>
+      <p class="font-mono text-[10px] text-white/20 mt-4">wait... if this page is in its own graveyard... who's writing this?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESURRECTION CHAMBER ============ -->
+<section class="py-24 px-6 relative z-10" x-data="resurrection()">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-spectral text-sm tracking-widest">RESURRECTION CHAMBER //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Vote to <span class="font-hand text-spectral text-3xl md:text-5xl inline-block rotate-[-2deg]">Revive</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg mx-auto">
+        think something deserves a second chance? vote to resurrect it. <span class="text-spectral/60">(spoiler: it won't work)</span>
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-6">
+      <template x-for="candidate in candidates" :key="candidate.id">
+        <div class="bg-smoke border border-white/5 rounded-2xl p-6 text-center relative overflow-hidden group hover:border-spectral/20 transition-all duration-300">
+          <div class="text-4xl mb-3" x-text="candidate.emoji"></div>
+          <h3 class="font-display font-bold text-lg text-white mb-1" x-text="candidate.name"></h3>
+          <p class="font-mono text-[10px] text-white/30 mb-4" x-text="candidate.tagline"></p>
+
+          <div class="flex items-center justify-center gap-4 mb-3">
+            <button @click="vote(candidate.id)" class="bg-spectral/10 border border-spectral/30 text-spectral font-mono text-xs px-4 py-2 rounded-full hover:bg-spectral/20 transition-all" :class="candidate.voted ? 'opacity-50 cursor-not-allowed' : ''" :disabled="candidate.voted">
+              <span x-text="candidate.voted ? 'Voted' : 'Resurrect'"></span>
+            </button>
+            <span class="font-mono text-xs text-white/30"><span x-text="candidate.votes"></span> votes</span>
+          </div>
+
+          <!-- Rejection message -->
+          <div x-show="candidate.voted" x-transition class="bg-midnight/50 border border-coral/20 rounded-lg p-3 mt-3">
+            <p class="font-mono text-[11px] text-coral/80" x-text="candidate.rejection"></p>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EPITAPH GENERATOR ============ -->
+<section class="py-24 px-6 relative z-10" x-data="epitaphGenerator()">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-14" x-intersect:enter="$el.style.opacity = 1; $el.style.transform = 'translateY(0)'" style="opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out;">
+      <span class="font-mono text-grape text-sm tracking-widest">EPITAPH GENERATOR //</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-6xl mt-2 text-white">
+        Write your <span class="font-hand text-grape text-3xl md:text-5xl inline-block rotate-[2deg]">own</span>
+      </h2>
+      <p class="font-mono text-white/40 text-sm mt-3 max-w-lg mx-auto">
+        got a rejected portfolio idea of your own? give it a proper burial.
+      </p>
+    </div>
+
+    <!-- Terminal input -->
+    <div class="bg-smoke border border-white/10 rounded-xl overflow-hidden mb-8">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-smoke">
+        <div class="w-3 h-3 rounded-full bg-coral"></div>
+        <div class="w-3 h-3 rounded-full bg-lime"></div>
+        <div class="w-3 h-3 rounded-full bg-electric"></div>
+        <span class="text-white/30 text-xs ml-2 font-mono">epitaph-generator v1.0</span>
+      </div>
+      <div class="p-4 font-mono text-sm">
+        <div class="text-white/40 mb-2">$ bury --idea "your rejected idea"</div>
+        <div class="flex items-center">
+          <span class="text-spectral">&#10093;</span>
+          <input type="text" x-model="input" @keydown.enter="generate()" class="bg-transparent border-none outline-none text-white ml-2 w-full font-mono text-sm" placeholder="type a rejected idea and press enter..." maxlength="80" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated tombstones -->
+    <div class="space-y-4">
+      <template x-for="(tomb, i) in tombstones" :key="i">
+        <div class="bg-smoke/50 border border-white/5 rounded-xl p-5 flex items-start gap-4" x-transition>
+          <div class="tombstone-shape bg-gradient-to-b from-ash to-smoke border border-white/10 p-3 text-center flex-shrink-0 w-32">
+            <div class="font-hand text-spectral/50 text-xs">R.I.P.</div>
+            <div class="font-display font-bold text-xs text-white mt-1 break-words" x-text="tomb.name"></div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-mono text-xs text-white/50 italic" x-text="'\"' + tomb.epitaph + '\"'"></div>
+            <div class="font-mono text-[10px] text-white/20 mt-2" x-text="tomb.date"></div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <div x-show="tombstones.length > 0" class="text-center mt-4">
+      <span class="font-mono text-[10px] text-white/20" x-text="tombstones.length + '/5 plots used'"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="py-20 px-6 border-t border-white/5 relative z-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <h3 class="font-display font-extrabold text-2xl text-lime mb-4">~/rahul.dev</h3>
+        <p class="font-mono text-xs text-white/40 leading-relaxed">Built with Tailwind CSS, Alpine.js, and an unreasonable amount of attention to detail. Powered by caffeine and mountain air.</p>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Pages</h4>
+        <div class="flex flex-col gap-2">
+          <a href="workshops.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">&#8594; workshops</a>
+          <a href="projects.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">&#8594; projects</a>
+          <a href="community.html" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">&#8594; community</a>
+          <a href="meta.html" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">&#8594; meta</a>
+          <a href="travel.html" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">&#8594; travel</a>
+          <a href="videos.html" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">&#8594; videos</a>
+          <a href="graveyard.html" class="font-mono text-xs text-spectral transition-colors">&#8594; graveyard</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white/60 mb-4">Connect</h4>
+        <div class="flex flex-col gap-2">
+          <a href="https://github.com/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-lime transition-colors">&#8594; github</a>
+          <a href="https://linkedin.com/in/rl0007" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-electric transition-colors">&#8594; linkedin</a>
+          <a href="https://rl0007.com" target="_blank" rel="noopener" class="font-mono text-xs text-white/30 hover:text-grape transition-colors">&#8594; website</a>
+          <a href="mailto:12agrawalrahul@gmail.com" class="font-mono text-xs text-white/30 hover:text-coral transition-colors">&#8594; email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-white/20">
+        &copy; 2026 Rahul Agrawal &middot; built from Jagdalpur with &#9829;
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[10px] text-white/20">v5.0</span>
+        <span class="font-mono text-[10px] text-white/10">|</span>
+        <button class="font-mono text-[10px] text-white/20 hover:text-spectral transition-colors" @click="window.scrollTo({top:0,behavior:'smooth'})">&#8593; back to top</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ALPINE.JS COMPONENTS ============ -->
+<script>
+document.addEventListener('alpine:init', () => {
+
+  Alpine.data('graveyardPage', () => ({
+    mobileNav: false,
+    scrollProgress: 0,
+    updateScroll() {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      this.scrollProgress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    }
+  }));
+
+  Alpine.data('resurrection', () => ({
+    candidates: [
+      {
+        id: 1,
+        emoji: '\u{1F47B}',
+        name: 'Matrix Rain Background',
+        tagline: 'The green waterfall of characters',
+        votes: 42,
+        voted: false,
+        rejection: 'RESURRECTION DENIED. The cemetery keeper says: "We tried. The CPU caught fire. Again. Let it rest."'
+      },
+      {
+        id: 2,
+        emoji: '\u{1F5A5}\uFE0F',
+        name: 'Windows 95 Theme',
+        tagline: 'Draggable windows and Start menu',
+        votes: 37,
+        voted: false,
+        rejection: 'RESURRECTION DENIED. The cemetery keeper says: "It blue-screened during the revival ritual. Some things are meant to stay dead."'
+      },
+      {
+        id: 3,
+        emoji: '\u{1F4CE}',
+        name: 'Clippy Assistant',
+        tagline: 'Your helpful portfolio companion',
+        votes: 28,
+        voted: false,
+        rejection: 'RESURRECTION DENIED. The cemetery keeper says: "Clippy tried to help with his own resurrection. He made it worse. As usual."'
+      },
+      {
+        id: 4,
+        emoji: '\u{1F310}',
+        name: 'Three.js Globe',
+        tagline: 'Spinning 3D Earth with one dot',
+        votes: 31,
+        voted: false,
+        rejection: 'RESURRECTION DENIED. The cemetery keeper says: "The globe spun so fast it launched into orbit. We lost visual. It\'s in space now."'
+      }
+    ],
+    vote(id) {
+      const candidate = this.candidates.find(c => c.id === id);
+      if (candidate && !candidate.voted) {
+        candidate.voted = true;
+        candidate.votes++;
+      }
+    }
+  }));
+
+  Alpine.data('epitaphGenerator', () => ({
+    input: '',
+    tombstones: [],
+    epitaphs: [
+      'It was too beautiful for this world',
+      'Gone but not forgotten (actually, mostly forgotten)',
+      'Died doing what it loved: crashing browsers',
+      'Here lies a good idea, poorly executed',
+      'Killed by scope creep and unrealistic deadlines',
+      'It worked on localhost. RIP.',
+      'Taken too soon by a git rebase gone wrong',
+      'Death by over-engineering',
+      'Survived by its node_modules folder (847 dependencies)',
+      'Lost to the void between design and development',
+      'Killed by the phrase "can you make it pop more?"',
+      'It was ahead of its time (its time never came)',
+      'Died of natural causes: nobody used it',
+      'Cause of death: responsive design',
+      'It lived fast and crashed faster'
+    ],
+    generate() {
+      const name = this.input.trim();
+      if (!name || this.tombstones.length >= 5) return;
+
+      const randomEpitaph = this.epitaphs[Math.floor(Math.random() * this.epitaphs.length)];
+      const now = new Date();
+      const dateStr = 'Buried: ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      this.tombstones.unshift({
+        name: name,
+        epitaph: randomEpitaph,
+        date: dateStr
+      });
+
+      this.input = '';
+    }
+  }));
+
+});
+</script>
+
+</body>
+</html>

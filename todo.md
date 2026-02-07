@@ -13,3 +13,13 @@ Create seprate ways to show each of them, not they should be section of cards it
 
 
 Make the website as detailed and as many pages as you can in future i will add a graveyard of pages that i have rejeted or the ideas that i considered etc..
+
+## Future Ideas (Remaining)
+
+- Frappe community call recordings page
+- Resume/CV page
+- Contact form
+- Analytics dashboard for site visits
+- Real photos to replace gallery placeholders
+- Actual blog article content pages
+- YouTube channel URL once established
